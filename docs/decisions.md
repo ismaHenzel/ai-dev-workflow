@@ -1,0 +1,1065 @@
+# Decisions
+
+Short record of choices made while building the standards, with the reason.
+Read before reversing one. Newest section last. The long form of any of these
+belongs in the Obsidian vault.
+
+## 2026-11-14 — `python-style`, first version
+
+**One skill for writing and for review.** The knowledge is the same; two skills
+would repeat the rules and drift apart. Review is a section of the same file.
+
+**The skill is in English.** Requested by the user. Identifiers are English;
+docstrings and messages follow the language of each project.
+
+**Recursion stays the preferred form for stateful repetition.** The user finds
+"the same function again with the next argument" clearer than a loop with
+reassigned variables, and accepts the cost. The model case is following an
+API's next link. An audit recommended capping recursion at 50 steps and using
+loops for pagination; the user declined.
+
+**Recursion is capped at 500 steps under the default limit.** Measured on
+CPython 3.14, one frame per step: synchronous recursion works to about 990
+steps and fails at 1000; `async` already fails at 990. After
+`sys.setrecursionlimit(5000)`, 4000 steps work in both. Cost: 1000 pages of
+100 items took about 48 ms recursive against 28 ms with a loop. Hence: a
+`max_*` ceiling in the code, at most 500 steps by default, an application may
+raise the limit at its composition root, a library never does.
+
+**Recursive state lives in a private step with required parameters.** State
+kept in defaulted parameters caused a real defect in the user's own code: a
+recursive call that did not pass `max_iterations` on, resetting it silently.
+With required parameters the same mistake is a `TypeError`.
+
+**Review is two passes with five labels.** An audit showed the first review
+section was a style checklist. Applied to the user's own files it found the
+style departures and missed the worst defects: a retry that could never fire
+because the wrapped function translated the exception first, a password stored
+without hashing on update, unauthenticated read routes. Behaviour is now traced
+first, and a departure from the standard is never labelled `bug`.
+
+**Libraries built on a mutable tree are exempt from "do not mutate".** The
+user's HTML pipeline mutates BeautifulSoup trees throughout, as the library
+intends. Without the exemption a review would flag every one.
+
+**Design patterns and SOLID are inside the language skill,** as a reference
+file read on demand, in smell → form shape. A pattern is never reported as
+missing; a smell is reported with the form that resolves it.
+
+**Kept against the audit's advice:** `slots=True` as a dataclass default (the
+audit would make it optional); a blank line after a function docstring (the
+user's habit; ruff's `D202` objects to it).
+
+## 2026-11-14 — repository and packaging
+
+**One marketplace, one plugin per language.** Reasons in `packaging.md`.
+
+**No shared design plugin until a second language skill exists.** The same
+rule the standard applies to code: no abstraction before the second case.
+
+**The skill states the rule; the Obsidian vault holds the reason.** Mapping in
+`content-map.md`.
+
+## 2026-11-16 — shared design skill, vault contract
+
+**Design moved out of the language skill into `design-patterns`,** in a new
+`standards-core` plugin. This reverses two entries of 2026-11-14: "Design
+patterns and SOLID are inside the language skill" and "No shared design plugin
+until a second language skill exists". The user asked for it before the second
+skill: a TypeScript skill and a Next.js skill on top of it are planned, and
+three skills would have carried the same table. It also lets design be decided
+where there is no language yet (a plan, a spec) or no style skill.
+
+**The cut is "names no language construct".** Moved: when a pattern is earned,
+the five structure rules, SOLID, the smell and pattern-name columns with a
+neutral form. Kept in `python-style`: the Python spelling of each form, the
+composition root in code, layouts, module order.
+
+**The cut has been checked against one language only.** Each neutral form is
+believed writable in TypeScript; nothing was written to confirm it. The test
+and what to do when a row fails are in `language-skill-guide.md`.
+
+**`design-patterns` loads at design moments, not with every edit.** Its rules
+apply when a module is created or a smell is resolved. The everyday rules that
+touch design (no inheritance, the dispatch table) stay in the language skill,
+which therefore still works alone on an ordinary edit. The cost: the language
+skill has to say when to load the other.
+
+**The review protocol stays in each language skill for now.** Its `bug` and
+`risk` examples are written in the language's terms. Only the phrasing of a
+design finding moved.
+
+**Provenance left the skill.** The structure rules "start with the data" and
+"a function receives only what it uses" come from Arjan Codes's design
+material. The skill no longer says so; the note belongs in the vault under
+`wiki/design-patterns/`.
+
+**The vault is `Software`, and its `wiki/` explains rules without restating
+them.** The rule is the skill, so in the vault's contract a `wiki/` note
+points at a skill through its `skill:` property. Folder mapping
+in `content-map.md`.
+
+**No sub-agent yet.** The two with a clear job are a reviewer that reads a
+diff cold with the style skills preloaded, and a vault librarian that ingests
+`raw/` into `wiki/`. The first belongs to the check step of the user's own
+workflow, which is not designed; the second has nothing to ingest yet.
+
+## 2026-11-24 — the shape of the spec workflow (topic 1)
+
+**The loop is Plan → Implement → Check, and Consolidate is its exit.** A Check
+that fails on the code goes back to Implement; a wrong criterion goes back to
+Plan and stops for the user, because correcting a criterion is never the
+agent's call. Consolidate runs once, when the user accepts the work: the spec
+is still needed by Check and by the PR review. The step is named Implement at
+the user's request.
+
+**The flow is separate user-invoked skills, not one router.** The user wants
+`/to-spec` and `/to-tickets` as commands of their own, as in mattpocock. This
+drops topic 1's recommendation of one router skill with a playbook per step.
+
+**Copy and edit only the mattpocock skills whose behaviour changes.** Copied and
+edited: `to-spec` (local file, own template), `to-tickets` (local files),
+`implement` (calls the user's `check` instead of `code-review`). New: `check`,
+`consolidate`. `implement-spec` is not copied: its role became a mode of
+`implement`. `grilling`, `tdd`, `diagnosing-bugs`, `prototype`, `research` and
+`domain-modeling` are used unchanged from the plugin. The reason is not that the
+flow must know the environment: the harness already lists every skill and MCP
+tool in every session. It is behaviour that mattpocock's own text prescribes
+and the user wants otherwise: the user-story list (`to-spec`), `code-review` at
+the end of `implement`, maximum concurrency without asking and a single review
+at the end (`implement-spec`), and no consolidation. A rule in `CLAUDE.md`
+cannot override a loaded skill reliably, since nothing says which of the two
+wins. The issue tracker is not a reason: `setup-matt-pocock-skills` already
+offers local markdown files. (Corrected the same day; the first version of this
+entry listed a required tracker.) The final list and whether the plugin stays
+installed: topic 4.
+
+**Three levels, chosen by the command the user starts with.** Small: no spec
+file (for example `grilling` and then `/implement`); Implement and Check, no
+Consolidate. Medium: `/to-spec`, `/implement`, Check, `/consolidate`. Large:
+`/to-tickets` added after `/to-spec`. `/to-spec` suggests `/to-tickets` when
+the spec looks too large for one session; the user invokes it. The agent never
+picks the level. Every change going through a spec was rejected: the flow would
+be bypassed for small fixes and then ignored.
+
+**A one-way door always gets a spec, whatever the size.** At the small level,
+one appearing is stop 2 below, and the agent suggests `/to-spec`.
+
+**Implement runs to the end and stops for four events only:** a criterion is
+wrong or contradicts another; a one-way door appears that the spec does not
+hold; the same failure survives two fixes; a ticket is blocked by something
+outside it. Each unit ends in passing tests and a commit, with no stop. A stop
+after every unit was rejected: most stops would be approved unread.
+
+**Implement has three modes.** `/implement` runs the spec, or the conversation
+at the small level. `/implement <ticket>` runs one ticket and stops. With
+tickets, an orchestrated mode gives each ticket to a sub-agent; tickets with no
+blocker between them run in parallel only when the user says yes, each in its
+own worktree, because two agents in one directory overwrite each other.
+
+**In the orchestrated mode each ticket is checked before its merge, and the
+whole spec once at the end.** The ticket's check runs in a fresh sub-agent that
+is not its author; the final check catches what only shows across tickets.
+mattpocock's `implement-spec` reviews only once, at the end.
+
+**Only the main session launches sub-agents.** It launches the implementer and
+then the checker; no sub-agent spawns another, so `check` spawns none of its
+own. Nesting works (observed, `harness-notes.md`); the rule stands because the
+user follows every agent at one level, and because a nested launch is
+asynchronous: in the test, a sub-agent handed back its report before the agent
+under it had finished. The first reason recorded, that nesting was impossible,
+was wrong; the user kept the rule on these grounds the same day.
+
+**The knowledge to load is chosen and written down.** `/to-spec` proposes the
+skills, MCP servers and vault notes relevant to the task (the vault through
+`wiki/index.md`), not everything installed; the user confirms; the spec records
+the list. Each ticket inherits it or narrows it. Implement and every check load
+the list before starting, with or without sub-agents. Reason: a sub-agent sees
+neither the conversation nor the skills already loaded, and the main session
+loses them on compaction. At the small level `/implement` says in one line what
+it loads and proceeds without asking. This happens in `to-spec`, not in
+`grilling`, so `grilling` stays unchanged.
+
+**`check` is model-invocable; the other skills of the flow are not.**
+`disable-model-invocation: true` also blocks the Skill tool, and `implement`
+and the checker sub-agents must call `check`. Cost: its description sits in
+every session. A sub-agent running a ticket receives the path of `implement`'s
+`SKILL.md` in its brief, which is how pstack's `poteto-mode` gets past the same
+limit.
+
+**The flow is a plugin of its own, `dev-flow`, with no dependencies.** It holds
+only the skills the flow needs and names no other skill: what it loads comes
+from the knowledge lists. This reverses `packaging.md`, which placed the
+workflow in `standards-core`. Cost: when the list holds no style skill, Check
+reviews with the project's tooling and the spec's criteria only.
+
+## 2026-11-24 — what a spec contains (topic 2)
+
+**A spec passes when a reader without the conversation can implement and check
+it** from the file and the code alone. The standard is egm's, but here it is
+the flow's own need, not a review's: the implementer sub-agent, the checker,
+the main session after a compaction and the PR reviewer all read the spec that
+way.
+
+**The template, in this order:** Status; Problem (present tense, no solution
+inside, closing with what changes for the user); Criteria; One-way doors
+(door, literal shape, alternative rejected); Rejected in the conversation; Out
+of scope; Assumptions (each marked confirmed by the user or not, then the open
+questions); Shape (the path through modules named as in the code, marked
+`exists` or `new`, and what changes underneath); Interface (what is consumed
+outside the change); Test seams; Knowledge. Every section is present, and
+"None — <why>" is a complete answer: a small spec stays small and an omission
+is visible. From tlc: criteria with concrete values and a rule's examples
+including the strong case, doors with their literal shape, assumptions with
+confirmation, a shape restricted to the path and what it disturbs. From
+mattpocock: test seams agreed with the user first. From egm: the bar above.
+
+**Dropped from the sources.** User stories (topic 1). mattpocock's account of
+what makes a good test, which is generic and belongs to `tdd`, and its
+"Further notes", a catch-all. tlc's EARS keywords, which mostly serve its
+validators; what they expose, a missing "if" case, is now a question of the
+spec review below. tlc's slices, which belong to tickets (topic 3); its
+captures and differences from a binding design, because such work is rare for
+the user; its mandatory diagrams (a mermaid diagram only when the path
+branches or stored data changes). egm's risks section: a failure mode becomes
+an "If" criterion, a limit an out-of-scope row, unverified external behaviour
+an unconfirmed assumption. Cost: no single list of risks.
+
+**Criteria, one-way doors and out of scope bind; Shape, Interface and Test
+seams are the plan.** Implement stops on the first three and Check verifies
+them. Implement may depart from the plan without stopping, and corrects the
+section in the same commit, so Check and the PR review never read a stale
+plan (tlc's rule).
+
+**Criteria and doors are numbered once and never renumbered,** because tickets
+and check reports cite them.
+
+**Modules are named as in the code; no file paths, no line numbers.**
+mattpocock bans paths because they go stale; egm's drift report wants anchors
+in the code. A module's name serves whichever fate topic 7 picks for the spec.
+Literal code appears only as a door's shape or a prototype's snippet.
+
+**Headings are in English and fixed; prose follows the project.** Agents find
+sections by heading.
+
+**The spec is `docs/specs/<slug>/spec.md`, committed, with its tickets beside
+it.** It stays visible to search and fits every fate in topic 7: deleted in
+the consolidating commit, kept and checked for drift, or kept as a dated
+record. `.specs/` (tlc) was rejected: it suits only a spec that dies, and a
+hidden folder may be skipped by the agent's search (unverified).
+
+**The approval is written into the file.** `**Status:** draft` until the user
+approves, then `approved YYYY-MM-DD — user: "<their words>"`; never written
+without words the user gave. The chat does not survive a compaction and a
+sub-agent never saw it. `/implement` asks before running a spec still in
+draft; that is a check before the run, not a fifth stop. Later states belong
+to topic 7.
+
+**A fresh sub-agent reviews every spec before the user sees it.** `/to-spec`
+launches one reviewer with the spec and the repository, without the
+conversation, and asks four questions: what it would have to guess to
+implement; which criterion no test could decide; which criteria contradict
+each other; which one-way door is missing. It reports material findings only,
+or nothing (egm-lite's contract). `/to-spec` fixes what is factual, turns what
+is the user's decision into a question, and presents the spec with the
+findings: still one stop for the user. Reason: the flow already depends on
+fresh readers, and a gap is cheaper to close here than at Implement's first
+stop. The launch is from the main session, as topic 1 requires. egm's
+five-stage, multi-lens review was rejected as too heavy for every spec; it
+gives "a lot of feedback by design".
+
+**Alternatives are required for each one-way door and recorded for every
+approach the user rejected in the conversation; never invented.** A
+reversible choice is settled in the diff, and a rule demanding alternatives
+for everything produces straw men (egm demands them for the whole design).
+Rejected approaches are recorded because the implementer never saw the
+conversation and would propose them again. A door's row is what an ADR needs
+(topic 7).
+
+**Assumed from open topics, until they close:** the Knowledge section lists one
+item per line, with its kind, its exact name or path and why the task needs it
+(topic 5); each criterion is an observable claim a test can decide, and
+whether it carries a proof line is topic 6's; tickets cite criteria by number
+and carry their own Knowledge section, and the spec has no slices (topic 3).
+
+**Premises the template rests on, confirmed by the user:** no script validates
+the format; UI work with a binding design is rare; the project has tests, or a
+place where they enter; a spec is short enough to read whole; it is committed.
+
+**Chosen while writing `to-spec`, not discussed; the user may reverse any.**
+The seams, the knowledge list and the open decisions go to the user in one
+message before the spec is written, so the run has two stops: that one and
+the approval. `to-spec` loads the confirmed list itself before writing, so the
+Shape is written with it. An item that cannot be found is reported and marked
+`(not found)`. Running `/to-spec` on an existing folder revises that spec in
+place: numbers kept, a dropped criterion struck through with its reason,
+status back to `draft`. The review runs once per `/to-spec` run; changes the
+user asks for at the approval stop are applied without a second review. On
+approval the spec folder is committed on its own. Doors are numbered `D1`,
+`D2`. The reviewer is a `general-purpose` sub-agent, and its third question
+also asks about criteria that contradict the code. The vault's path is
+written into the skill, provisionally (topic 5). The MIT notice sits in
+`skills/to-spec/LICENSE`, provisionally (topic 4).
+
+## 2026-11-25 — a project's glossary and ADRs (part of topic 7)
+
+**A project's glossary and ADRs follow mattpocock's `domain-modeling`:**
+`GLOSSARY.md` at the repository root and `docs/adr/NNNN-<slug>.md`, one
+context unless the repository is a monorepo (then `GLOSSARY-MAP.md`), each
+file created only when there is something to write, in that skill's formats
+(`sources/mattpocock/domain-modeling.*.md`). An ADR can be one paragraph;
+status and considered options are optional sections. Reason: the skills
+already in use read and write this layout, and it can be adjusted later in a
+copy of the skill (user). Consequence: `/grill-with-docs` can be used in a
+project from now on.
+
+**Still open in topic 7:** the rest of a project's `docs/` (architecture,
+roadmap), the fate of the spec, and how the spec's one-way doors meet these
+ADRs. `domain-modeling` writes an ADR during the interview and only when a
+decision is hard to reverse, surprising without context and a real trade-off,
+so not every one-way door earns one; the flow's `/consolidate` was to write
+one per door. What goes to the vault stays in topic 8.
+
+## 2026-11-25 — what is left of the mattpocock dependency (topic 4)
+
+**`mattpocock-skills` is uninstalled.** The user's call: no upstream release
+changes the flow without the user choosing, and the descriptions of the
+skills not copied leave every session (11 model-invocable descriptions from
+the plugin, 4 from the copies). Lost: upstream changes, compared by hand
+(below), and the other skills its manifest exposes (27 in all; topic 4's "38"
+counted folders outside the manifest). Done the same day at user scope, in one
+step with linking `dev-flow` into `~/.claude/skills/`, so no copy was listed
+twice under two names. A first version of this entry made the uninstall wait
+for `dev-flow`'s own `to-tickets` and `implement`; the user moved it forward,
+and the plugin's flow skills were copied as they are instead (below). The
+local-scope 1.2.3 install for `~/coding/diario_antigo` stays, untouched.
+
+**Upstream is a clone at `~/coding/mattpocock-skills`,** outside this
+repository because the clone carries its own `CLAUDE.md` and `AGENTS.md`. It is
+what a new release is compared against, and where a skill not copied is taken
+from when needed.
+
+**Copied verbatim into `dev-flow`: `grilling`, `grill-me`, `grill-with-docs`,
+`domain-modeling`, `tdd`, `codebase-design`.** Only what the flow uses.
+`grill-with-docs` calls `grilling` and `domain-modeling`, and `grill-me` calls
+`grilling`. `domain-modeling` holds the glossary and ADR layout (2026-11-25,
+topic 7). `tdd` is what mattpocock's `implement` and `implement-spec` call at
+each seam, so the user has used it through them. `tdd` tells the agent to
+call `codebase-design`, so that comes too. It is unchanged although its
+triggers overlap `design-patterns` (a module's interface, where a seam goes)
+and its vocabulary, deep modules, is not the user's; the user chose two design
+vocabularies over editing `tdd`. Each copy keeps its name, so the names the
+copies call each other by still resolve. `tdd`'s mention of `code-review` now
+reaches Claude Code's built-in skill of that name.
+
+**Also copied verbatim, provisionally: `to-tickets`, `implement`,
+`implement-spec`, `setup-matt-pocock-skills`.** The user works with the first
+three and wanted them kept, to be edited as topics 3 and 6 close; the fourth
+is what they send the user to when a project has no tracker configured. All
+four are user-invoked, so they cost no context. Until edited they keep the
+plugin's behaviour: tickets under `.scratch/<feature>/issues/`, not beside the
+spec (topic 2); `implement` and `implement-spec` call `code-review`, which is
+now Claude Code's built-in. `implement-spec` and `setup-matt-pocock-skills`
+leave when `implement` gains its orchestrated mode and `to-tickets` writes
+beside the spec. This adds to topic 1, where `implement-spec` was never to be
+copied.
+
+**Not copied: `diagnosing-bugs`, `prototype`, `research`,** which the user has
+never used. This reverses topic 1's "used unchanged from the plugin" for these
+three; copying one later is one folder from upstream. Nor `code-review`, `pr`,
+`handoff`, `wizard`, `writing-for-agents` or the rest, also never used.
+
+**A branch with no spec is reviewed with Claude Code's built-in
+`/code-review`.** Consequence for topic 6: calling mattpocock's `code-review`
+with a `CODING_STANDARDS.md` in place of `check` would now mean copying it
+back, edited, since it sends the user to `/setup-matt-pocock-skills` when no
+tracker is configured.
+
+**The copies live in `dev-flow`, not in a plugin of their own.** There are
+two kinds of plugin: process (`dev-flow`: the flow and the tools it uses) and
+standards (`standards-core` and one per language), which the flow pulls
+through the knowledge list. The flow uses every copy, so a separate plugin
+would only be switched on and off together with `dev-flow`, and the origin is
+already marked per skill (below). This adds to 2026-11-24: `dev-flow` holds the
+flow's skills and the copies they use. Its own skills still name no other
+skill; the copies call each other inside the plugin.
+
+**The MIT notice is a `LICENSE` beside each copied `SKILL.md`,** headed by its
+origin: mattpocock-skills 1.3.1, commit `49dd158`, and whether the copy is
+verbatim or edited. `to-spec`'s `LICENSE` stays where it was, no longer
+provisional, and gained the commit. A new release is compared with the copies
+by hand, when the user wants, starting from those headers; no script. A
+verbatim copy that is later edited has its header changed to say so.
+
+## 2026-11-30 — the flow and the knowledge stay in separate plugins
+
+**One plugin holds the flow; specialist plugins hold only knowledge.** A
+plugin for a language, a framework or a field such as backend never carries a
+spec flow of its own, nor the flow's skills or agents; `dev-flow` pulls what a
+task needs through the knowledge list (topic 5). Reasons: real work crosses
+specialties, and two embedded flows would compete for one task with neither
+knowing the other; N copies of the flow drift apart, and `check`, `consolidate`
+and the PR review would read specs of different shapes; the flow changes when
+the way of working changes, knowledge when a technology does. What a
+specialist adds to a spec (a migration criterion when stored data changes, an
+API contract) is knowledge, and the template's Criteria, One-way doors and
+Interface already receive it. A second flow plugin is justified only by a
+different process, such as infrastructure's plan, approval and apply, and it
+carries no knowledge either. Recommended in the topic 4 conversation; accepted
+by the user.
+
+**Where TDD and clean code fall, by earlier decisions.** The TDD process (red,
+then green, at the seams the spec agreed, through the public interface) is
+part of the flow: `tdd` in `dev-flow` (2026-11-25). Design and clean code that
+name no language construct are defined once, in `standards-core`
+(`design-patterns`, 2026-11-16), because they apply outside the flow too: a fix
+with no spec, a review. A language or framework skill only spells them: how a
+test is written in that language (`python-style` §11), the construct for each
+design form (invariant 7). No specialist plugin defines its own TDD or clean
+code. One tension: the copied `tdd` also carries generic advice on good tests
+and mocking (`tests.md`, `mocking.md`), which by this cut is standard rather
+than process; it stays with the verbatim copy until `tdd` is edited.
+
+**What a knowledge plugin owes the flow:** a description specific enough for
+`/to-spec` to propose it for a task, and a review section `check` can apply.
+`python-style` has both. To be written down in topics 5 and 6.
+
+## 2026-12-01 — how large work is cut into tickets (part of topic 3)
+
+From discussions the user brought (`topics.md`, source **discussions**): Matt
+Pocock's post sizes `/to-tickets` by dividing the estimated tokens by 150k; its
+comments answered that the ceiling changes with every model (400k and 500k
+were reported), that an upfront token estimate is the weakest input, and that
+a slice is best cut where something other than the agent can verify it.
+
+**A ticket ends at a verification point.** It is a set of the spec's criteria
+whose tests, together, close one behaviour end to end. Neither a token budget
+nor an effort estimate draws the line: a budget measures the model, not the
+work, and changes with each model. A ticket is the unit of one context window:
+the criteria of a ticket share a window, and each ticket starts a fresh one.
+
+**Criteria are grouped, not split, by default.** Criteria that pass through the
+same modules of the Shape stay in one ticket. A group is split off only when it
+shares no code with the rest and can run in parallel, or after an overflow
+(below). Splitting makes the next agent read the same code again, and a ticket
+that needs another's context pays for it twice. Rejected: the smallest
+verifiable slice by default.
+
+**No token number, measured or fixed; a ticket that overflows is split while
+it runs.** A ticket overflows when its implementer's context is compacted or
+runs out. The implementer stops at its last green commit and hands back the
+criteria still open; the main session writes a ticket for the remainder,
+blocked by what is done, and launches a fresh implementer. The user is not
+asked: a ticket's size is plan and binds nothing. Each commit names the
+criteria it delivers, so the remainder can be read from git when an
+implementer ends without a report. A remainder of one criterion that overflows
+again stops for the user; this adds a fifth event to the four that stop
+Implement (topic 1). Compaction is a late signal, since quality drops before
+it; the ticket's check, in a fresh sub-agent before the merge, is what catches
+that. A wide refactor is still sequenced as expand, migrate, contract before
+it starts. Rejected: measuring the context a ticket consumes and writing a
+ceiling down (recommended; the user declined to size work by tokens at all);
+150k or 500k fixed in the skill; asking the user at each re-split; carrying on
+in the compacted context.
+
+**At the medium level a compaction does not stop `/implement`.** The session
+reloads the spec and its knowledge list and resumes from the last green
+commit: the spec was written to be read by the main session after a compaction
+(topic 2). Rejected: stopping to suggest `/to-tickets` for the criteria left.
+
+**Two specs only for two problems.** `/to-spec` suggests separate specs when
+the Problem holds two independent answers to "what changes for the user"; one
+problem stays one spec, however long. It suggests `/to-tickets` when the
+criteria fall into groups that share no code and can run in parallel, or when
+the spec looks too large for one session (topic 1), judged without a token
+number. The size of the diff the user reviews is left to how tickets merge
+(topic 3, still open). Rejected: splitting a spec because it is long. Read
+later, two halves of one problem are worse than one spec: a door both rely on
+has no single home, and the second spec's Shape rests on the first one's plan,
+not on code.
+
+**The breakdown has one stop and no fresh reviewer.** `/to-tickets` shows the
+list, with each ticket's criteria and blockers, and the user approves or
+adjusts it. Granularity and blocking edges are the user's call and cheap to
+read; tickets drawn from the criteria by module are mostly mechanical, so a
+reviewer would add little, and each extra gate is one more the user approves
+unread (topic 1's reason for not stopping after every unit). Rejected: the
+spec's fresh review; no stop at all.
+
+## 2026-12-01 — tickets, commits and the orchestrated mode (topic 3, closed)
+
+The second round of topic 3; the user took every recommendation. The facts it
+rests on (worktrees, git) are in `harness-notes.md`, checked the same day.
+
+**The ticket template.** `docs/specs/<slug>/<NN>-<ticket-slug>.md`, titled
+`<NN>: <Title>`, with `Status`, `Blocked by` (each blocker with why),
+`Delivers` (criteria by number) and `Modules` (from the Shape), then
+`## What to build` ending at its verification point, `## Knowledge` and
+`## Notes`, which the implementer fills in its last commit. Criteria are cited,
+never copied: the spec is the one place a criterion is written, and `/to-spec`
+may revise it (topic 2's assumption, now decided). `Modules` lets the user
+judge the grouping and shows which tickets can run in parallel. `Notes` is
+what the user's own tickets in `diario_antigo` already carried as
+`## Comments`: departures declared, what was left to the next ticket.
+Rejected: the same without `Modules` and `Notes`; each criterion's text
+copied under its number.
+
+**A ticket may deliver no criterion.** This refines "a set of the spec's
+criteria" (first round), which left no place for the expand and migrate steps
+of a wide refactor, kept by that round, nor for a prefactor. Such a ticket says
+`Delivers: none — <prefactor | expand | migrate>`, and its verification point
+is the full suite staying green. By the grouping rule a prefactor goes inside
+the first ticket that needs it, and stands alone only when it unblocks tickets
+that run in parallel.
+
+**A commit names its criteria in git trailers:** `Spec: <slug>`, `Ticket: <NN>`
+when there are tickets, and `Criteria: <n>, <n>`, in the message's last block
+beside `Co-Authored-By`, with no blank line inside it. `Criteria:` lists the
+criteria whose test first passes in that commit, and is absent when none does.
+Subject and body follow the project's convention. The user already wrote a
+`Ticket:` trailer in `diario_antigo`. Measured on git 2.56 (`harness-notes.md`):
+`%(trailers:key=Criteria,…)` reads them, and a blank line before
+`Co-Authored-By` makes git ignore them. Rejected: criteria in the subject
+(clashes with a Conventional Commits scope); in prose (not reliably filtered).
+
+**The remainder of an overflowed ticket is `<NN>b`:** `<NN>b-<same slug>.md`,
+titled `<NN>b: <title> (rest)`, then `c`, `d`. The original keeps in
+`Delivers` what it delivered and gets `Status: split → <NN>b`. The rule that a
+ticket blocked by `<NN>` waits for its remainders lives in `implement`, so no
+other file changes and the numbering keeps the dependency order. Rejected: the
+next free number, with every dependent ticket edited; reopening the original
+in place.
+
+**The remainder continues on the same ticket branch.** A fresh implementer
+picks up `spec/<slug>-<NN>` at its last green commit; one review and one merge
+cover a ticket and its remainders, and nothing partial reaches the integration
+branch. Rejected: reviewing and merging the done part first and branching the
+remainder from the integration tip, one more review and merge per overflow.
+
+**The Knowledge section is never empty:** `Inherits the spec's list.`, or the
+narrowed list in the spec's format. An empty section reads as an omission
+(topic 2: every section is present), and a copy drifts when `/to-spec` revises
+the list. A ticket only narrows (2026-11-24); an item the spec lacks is raised
+at the breakdown stop and added to the spec. Rejected: an empty section
+meaning inherit; every ticket copying the list.
+
+**Branches.** The orchestrated mode creates `spec/<slug>` from the commit that
+holds the spec and its tickets. Each ticket works on `spec/<slug>-<NN>`, from
+its tip, in the main checkout when tickets run in sequence and in a worktree
+when they run in parallel; git refuses `spec/<slug>/<NN>` beside
+`spec/<slug>`. A sub-agent's worktree starts on the remote's default branch,
+not on the session's HEAD, so the implementer creates its branch from the
+integration tip itself. At the end the session reports the branch and neither
+pushes nor opens a pull request: `gh` is not installed, and both are the
+user's. Rejected: the current branch as the integration branch; tickets
+merged straight into the current branch.
+
+**The main session merges with `--no-ff`, after the ticket's review.** One
+merge commit per ticket, so `git log --first-parent` lists the tickets and
+`git diff <merge>^1 <merge>` shows one ticket's diff. Before handing back, the
+implementer merges the integration tip into its branch and runs the full
+suite, so the merge is nearly always clean and one command; a merger sub-agent
+per ticket (mattpocock's `implement-spec`) does not pay for itself. Rejected:
+`--ff-only`, which groups tickets only by trailer; a merger sub-agent.
+
+**On a conflict the ticket goes back to its implementer.** The main session
+aborts the merge and sends the ticket back through `SendMessage`, or to a fresh
+implementer if that one overflowed; it merges the tip, resolves and runs the
+full suite. The ticket is not reviewed again; the final review covers what
+crosses tickets. A resolution that changes what another ticket's criterion
+asserts is stop 1. Rejected: the main session resolving; every conflict
+stopping for the user.
+
+**One pull request per spec, reviewed ticket by ticket.** The final report
+lists one line per ticket and how to see each one's diff. The final review
+runs once over the whole, and a change asked for in review does not cascade
+through stacked PRs. Work that can be accepted on its own is usually a second
+problem, so a second spec (first round). This closes "the size of the diff the
+user reviews", left to this round. Rejected: PR boundaries approved at the
+breakdown, stacked (the final review splits, the base branch holds part of a
+spec, every review change rebases the PRs above); one PR per ticket.
+
+**`/implement <ticket>` expects a fresh session and does not require one.**
+When the conversation already holds other work, it says so in one line and
+goes on; `/to-tickets` ends by suggesting `/clear` before `/implement`.
+Rejected: stopping until the user clears; saying nothing. Stated with the
+recommendation and not objected to: when the session is compacted while
+running one ticket, it writes the remainder and stops, suggesting `/clear` and
+`/implement <slug> <NN>b`, since the first round rejected carrying on in the
+compacted context.
+
+**Edited now: `to-tickets` and `implement`. Deleted: `implement-spec` and
+`setup-matt-pocock-skills`,** with their links in `~/.claude/skills/`, as
+2026-11-25 planned once `implement` had the orchestrated mode and `to-tickets`
+wrote beside the spec. `implement` holds four modes: the conversation, a spec,
+one ticket, and orchestrated. From `implement-spec` it kept the integration
+branch, a worktree per parallel ticket, the frontier, context pointers in the
+brief, and the implementer merging the integration tip before reporting. It
+dropped the exploration sub-agent (the spec's Shape and knowledge list do its
+job), the merger sub-agent, maximum concurrency without asking, the draft PR
+and the tracker. `to-tickets` dropped the tracker and its triage labels, and
+the shared integration branch for migrate batches that cannot stay green one
+at a time: they are one ticket.
+
+**Until `check` exists, Claude Code's built-in `code-review` stands in for
+it,** as in the verbatim copies: the main session runs it on each ticket's
+branch before the merge and on the integration branch at the end; in the
+other modes the session runs it at the end. It sits in a section of
+`implement` marked provisional, which topic 6 replaces. A temporary departure
+from topic 1: outside the orchestrated mode the reviewer is the author, and it
+does not verify the criteria. It runs in the main session because its own
+description says its higher levels start reviewer sub-agents, which would
+nest inside a checker sub-agent. Rejected: a provisional checker brief, which
+anticipates topic 6; editing only `to-tickets`, since the verbatim `implement`
+and `implement-spec` look for tickets under `.scratch/` and no large work
+would run until topic 6.
+
+**Chosen while writing, not discussed; the user may reverse any.**
+`to-tickets` asks before cutting a spec still in `draft`, as `/implement` does,
+and commits the ticket files on their own. Every criterion lands in exactly
+one ticket. A remainder's `Blocked by` reads `None — continues <NN> on its
+branch`. An implementer reads the `## Notes` of the tickets that block its
+own. In the orchestrated mode the parallel question is asked once per run; a
+stop from one implementer lets the running ones finish and launches nothing
+new; review findings go back to the ticket's implementer through
+`SendMessage`; after its own compaction the main session rebuilds the state
+from the tickets on `spec/<slug>` and `git worktree list`. The implementer
+hands back a fixed seven-line block. Both skills gained `argument-hint`, and
+lost the `agents/openai.yaml` of the verbatim copy, as `to-spec` did. Not
+built: `implement` suggesting `/consolidate` (topic 1), until `consolidate`
+exists (topic 7).
+
+## 2026-12-01 — the flow's own skills take a `flow-` prefix
+
+**`to-spec`, `to-tickets` and `implement` are renamed `flow-spec`,
+`flow-tickets` and `flow-implement`; `check` and `consolidate` will be
+`flow-check` and `flow-consolidate`.** Raised by the user once topic 3 closed:
+a skill with mattpocock's name and different behaviour misleads whoever knows
+the original, and someone with both plugins should not fear that one hides the
+other. It already happened: in `diario_antigo`, where mattpocock 1.2.3 is
+installed at local scope, the bare `/to-tickets` and `/implement` had become
+the user's edited skills (a skill in `~/.claude/skills/` takes the bare name
+from a plugin's; `harness-notes.md`), while that project's tickets live under
+`.scratch/`. The prefix also lists the whole flow when the user types `/flow`.
+Generic bare names such as `check` or `plan` were avoided: they collide more
+easily with other plugins and with Claude Code's own skills. Recommended in the
+conversation; the user approved the names. The folders, the `name:` fields,
+the references between the three skills and the links in `~/.claude/skills/`
+changed the same day.
+
+**The six verbatim copies keep mattpocock's names.** They are identical to the
+originals, so one hiding the other changes nothing; they call each other by
+name (`grill-with-docs` and `grill-me` call `grilling`, `tdd` calls
+`codebase-design`), so renaming them would mean editing them and comparing
+them with upstream through the noise. This keeps the reason of 2026-11-25
+("each copy keeps its name") for the copies, and drops it for the skills that
+were never verbatim. None of the six names `to-spec`, `to-tickets` or
+`implement` (checked by search), so nothing else changed.
+
+**Earlier entries keep the names they were written with.** Read `to-spec`,
+`to-tickets`, `implement`, `check` and `consolidate` above as the `flow-`
+skills when they mean the user's, and as mattpocock's when they say so. Each
+`LICENSE` still names the mattpocock skill its copy was derived from.
+
+## 2026-12-01 — the knowledge the flow pulls (topic 5, closed)
+
+The user took every recommendation. Two tests ran first, with their
+transcripts read (`harness-notes.md`, Sub-agents): a sub-agent receives the
+project's `CLAUDE.md`, and in auto mode it reads a vault note outside the
+working directory without a prompt. Topics 1 to 3 settled that `/flow-spec`
+proposes the list, the user confirms it and the spec records it; that a
+ticket inherits or narrows it; and that Implement and every check load it
+before starting. Nothing below reverses them.
+
+**The list's format: one line per item, four kinds, each spelled so a reader
+without the conversation finds it.** `skill` by the name the skill list
+shows (`<plugin>:<skill>` for a plugin's), or the path of its `SKILL.md` when
+the list lacks it; `MCP server` by the name between `mcp__` and the next `__`
+in its tools; `doc` by its path from the repository's root; `vault note` by
+its full path, so no reader needs to know where the vault is. The section
+opens with a fixed sentence: the list is the minimum, and a skill's
+description may call for more. This settles topic 2's assumption. Rejected: a
+table; vault notes by a path from the vault's root, which would rest on
+`~/.claude/CLAUDE.md` reaching every sub-agent (untested).
+
+**An implementer's brief carries the list itself.** The main session resolves
+it (the ticket's items, or the spec's when the ticket inherits them) and
+writes it into the brief as the first instruction. The brief is not a file,
+so the copy cannot drift, which was the objection to tickets copying the list
+(2026-12-01); and the main session needs the resolved list to check the
+loads. Rejected: the brief pointing at the ticket, as before.
+
+**A load is confirmed from the sub-agent's transcript, not from its
+account.** After each hand-back and before the review, the main session lists
+the sub-agent's `Skill`, `Read` and `Bash` calls (`agent-<id>.jsonl`, found by
+the id the Agent tool returns) and compares them with the brief's list; a
+missing item goes back to the implementer through `SendMessage`, to load it
+and revise the diff against it. It is the one evidence that does not come
+from the agent being checked, and until `flow-check` exists nothing else
+catches a skill that was not loaded. A session that builds itself says in one
+line what it loaded. Cost: one command per ticket, tied to the transcript
+format of Claude Code 2.1.333. Rejected: the account alone; transcripts read
+only in topic 12's evaluations.
+
+**A missing item never stops the work.** Only an unambiguous match is loaded
+in its place, and the substitution said: the same skill name with or without
+a `<plugin>:` prefix (what the switch to plugin installation, topic 13, does to
+every linked skill), or a note with the same file name at exactly one place in
+the vault. Anything else is reported as not loaded, in the hand-back and the
+final report, and the work goes on. The agent never edits the spec's list:
+the user confirmed it (topic 1) and corrects it from the report. The rename of
+2026-12-01 is why matching stops there: in `diario_antigo` the old bare
+`to-spec` came to open a different skill, so a name that merely resembles the
+listed one can load the wrong knowledge silently. `/flow-spec` still marks an
+item it cannot find `(not found)`, and now names it at the approval stop.
+Rejected: no resolution, as before; a sixth stop, which would halt an
+orchestrated run over a renamed skill; correcting the spec's line in the same
+commit, which changes a list the user confirmed without the user seeing it.
+
+**A vault note is context, not a rule, including for a technology with no
+skill.** It enters the list as a `vault note` and the implementer reads it;
+the check raises no finding from a note. What the task must obey from it
+becomes a criterion, a one-way door or an assumption in the spec, since only
+those bind. Reason: the vault explains and never rules (`content-map.md`); a
+rule reaches a skill after three uses. Rejected: the note binding like a
+skill; listing only notes that explain a skill already in the list.
+
+**Only the vault's pointer is fixed; everything else stays in the list.**
+`~/.claude/CLAUDE.md`, created with the user's approval, holds where the vault
+is, what it holds, and that its own `CLAUDE.md` is the contract. Style skills
+and `design-patterns` stay in each spec's list, where Implement and the check
+find them; outside the flow their descriptions already load them. This
+narrows topic 5's own recommendation, which put the style skills in a
+`CLAUDE.md`: that would have broken topic 1's reason for the list ("what it
+loads comes from the knowledge lists"), restated the skills' descriptions
+(invariant 6), and sent the check outside the list for its review section.
+Rejected: no fixed file; the topic's wider cut; the language and style skill
+in each project's `CLAUDE.md`.
+
+**The vault's path lives in `~/.claude/CLAUDE.md` only.** `flow-spec` now
+reads "the vault your CLAUDE.md names, if it names one" and carries no path,
+so `dev-flow` names none and runs for a user with no vault, and the
+conversation mode of `flow-implement` now knows the vault exists.
+`content-map.md` and `harness-notes.md` still name the path, as records of
+this machine. Rejected: the path kept in `flow-spec`, a personal path inside a
+plugin and invisible to the conversation mode.
+
+**What a knowledge plugin owes the flow is written in
+`language-skill-guide.md`, step 4,** in the two rows that already required it:
+the description, by which `/flow-spec` proposes a skill, and the review
+section, which `flow-check` applies. This is where 2026-11-30 said it would
+be written down. What that section must hold for `flow-check` is topic 6's;
+plugins that are not a language's, topic 10's. Rejected: a new invariant in
+this repository's `CLAUDE.md`; a document of its own.
+
+**Edited now: `flow-spec` and `flow-implement`; the checker waits for topic
+6.** The rules above bind the checker as they bind the implementer (the brief
+carries the list, the loads are read from the transcript, a missing item is
+reported, a note is context), and `flow-check` is written with them. The
+provisional `code-review` in `flow-implement` still loads no list, a gap
+recorded in topic 6. `flow-tickets` is unchanged: a narrowed list already
+uses the spec's format. Rejected: the main session loading the list before
+its provisional review, since whether the built-in `code-review` applies a
+loaded skill is unknown; editing nothing until topic 6.
+
+**Chosen while writing, not discussed; the user may reverse any.** The
+hand-back's `Not loaded:` line became `Knowledge:`, which also carries
+substitutions (`<item>: loaded as <name>`); the block stays seven lines. The
+loads are listed with one `grep` over the transcript, run on three sub-agent
+transcripts of this project on 2026-12-01. A `Read` of the path, or a command
+that reads it, counts as reading a doc or note.
+
+The user also asked for a setup that leaves `CLAUDE.md` and the plugin's other
+base files configured beforehand; it is topic 14.
+
+## 2026-12-01 — a setup for the flow's base files (topic 14, closed)
+
+Raised by the user when topic 5 closed, and settled in the same conversation
+at their request; the user took every recommendation and added the remark on
+vaults below. Two facts were measured first (`harness-notes.md`, Sub-agents):
+reading the vault asks in the default (`manual`) permission mode, and the
+vault in `permissions.additionalDirectories` removes the prompt for the
+session and its sub-agents; and `url2kindle` still has no git, while no skill
+of the flow checked for it.
+
+**`flow-setup`, one user-invoked skill in `dev-flow`, writes what the flow
+relies on outside its plugin.** Each step looks at what exists, shows what it
+would write, and writes only on the user's yes; a step already satisfied is
+skipped in one line, so it can run again. The machine steps always run, the
+project steps on the current directory. Reason: `dev-flow` names no path
+(topic 5), so the user's paths have to be asked for and written somewhere,
+and files outside a repository are written only with the user's yes. Rejected:
+a script, which can neither ask for a path nor add to an existing `CLAUDE.md`;
+a command with a `machine` or `project` argument; two skills.
+
+**Each topic that closes adds or adjusts the step its outcome needs outside
+the plugin,** at the user's request: the setup is built now and grows with
+the topics. The rule is in `topics.md`'s closing line, and topics 7, 8, 9 and
+13 carry what they will add or must not.
+
+**The first version has three steps:** the vault pointer in
+`~/.claude/CLAUDE.md`; each vault's absolute path in
+`permissions.additionalDirectories` of `~/.claude/settings.json`, added to
+the list and never replacing the file; and, in a project, git, with
+`git init` offered and the first commit left to the user. Every mode of
+`flow-implement` commits each unit. Rejected: the machine steps only; the
+pointer only.
+
+**The flow no longer assumes a vault's layout; it reads the vault's contract
+file.** The user's remark: later vaults may be structured differently, and an
+`AGENTS.md` inside a vault lets the model learn its layout and write to it
+accordingly. So the pointer names, for each vault, its path, what it holds in
+a few words and its contract file (`AGENTS.md` or `CLAUDE.md` at its root),
+and tells every session to read that file before reading or writing the
+vault; it may name several vaults. `flow-spec` finds notes "as that vault's
+contract file says", no longer "through the vault's `wiki/index.md`", which
+refines topic 5's entry above. The setup leaves out a vault with no contract
+file, since an agent could not tell where a note belongs. The `Software`
+vault's contract stays its `CLAUDE.md`; nothing in the vault changed.
+
+**Plugins stay out of the setup.** It runs from inside `dev-flow` and cannot
+install itself, and naming the other plugins would break topic 1's rule that
+`dev-flow` names no other skill. The switch from links to plugin installation
+stays with topic 13, which may add a step that names none. Rejected: listing
+the installed marketplaces' plugins at run time and asking which to install.
+
+**Chosen while writing, not discussed; the user may reverse any.** The
+pointer's block and its heading, `# Knowledge vaults`. A vault with both
+contract files: the user picks one. The project steps skip the home directory
+and a directory with no code. `jq empty` checks that `settings.json` still
+parses. `flow-spec` says in one line that `/flow-setup` adds a vault when
+`~/.claude/CLAUDE.md` names none; `flow-implement` stops before starting
+outside a git repository and suggests `/flow-setup`, a check before the run,
+like the draft status, not a stop. The hand-written `~/.claude/CLAUDE.md` of
+topic 5 was left as it is, so that the first `/flow-setup` run is the skill's
+test: it should offer to replace that text with the block. `dev-flow`'s
+description, in its `plugin.json` and in the marketplace, still named
+`to-spec`, `implement-spec` and `setup-matt-pocock-skills`; both were
+rewritten, and the plugin went to 0.2.0.
+
+## 2026-12-01 — the plugins are installed, not linked (part of topic 13)
+
+**This repository is added as a local marketplace, and `python-standard`,
+`standards-core` and `dev-flow` are installed from it at user scope; the
+eleven links in `~/.claude/skills/` are gone.** Asked by the user, so the
+plugins are installable and testable as they stand and each change reaches
+Claude Code through the plugin, instead of one link per skill: `flow-setup`
+had just shown that every new skill needed a link of its own, outside the
+repository. This does now what topic 13 and `packaging.md` had left for the
+move out of `html_to_epub/`.
+
+**An edit reaches the next session with nothing to run.** A plugin from a
+directory marketplace is read from its folder: `claude plugin update`
+reports nothing to update, and a new session saw a line appended to a skill
+seconds before (`harness-notes.md`). So updating it in Claude Code, as the
+user put it, is starting a session or running `/reload-plugins`; a version
+bump records a rule change and is not needed to load it. Rejected: a GitHub
+marketplace, where every change would wait for a push to the default branch;
+keeping the links.
+
+**Bare names still work.** The Skill tool launches `design-patterns` and `tdd`
+by their bare names, and `/flow-tickets` typed bare opens
+`/dev-flow:flow-tickets`, so no skill's text changed, and a spec list naming
+`python-style` still loads it. Installing `python-standard` installed
+`standards-core` with it, as its `dependencies` entry asks.
+
+**When this folder moves out of `html_to_epub/`, the marketplace is added
+again from the new path** (`packaging.md`; not tried). `flow-setup` still
+installs nothing, since it runs from inside `dev-flow` (topic 14).
+
+## 2026-12-02 — the check (topic 6, closed)
+
+The user took every recommendation. One fact was measured first
+(`harness-notes.md`, Skills): Claude Code's built-in `code-review`, run at
+`low` through `claude -p` on a scratch repository with a bug planted in each
+place it could look, launched one `general-purpose` sub-agent even at that
+level. The sub-agent read only `git diff` of the range as given, flagged at
+most four runtime bugs visible in a hunk, skipped test hunks, and loaded no
+skill and read no spec. It found the bug inside the range and none outside
+it, for US$ 0.12 at list price. Topics 1, 2, 3 and 5 settled that
+`flow-check` is model-invocable, replaces `code-review` in the flow, is
+called at the end at every level, runs per ticket in a fresh sub-agent before
+the merge and once on the whole spec, launches no sub-agent, verifies
+Criteria, One-way doors and Out of scope, and loads its knowledge as the
+implementer does. Nothing below reverses them.
+
+**`flow-check` is written; no `code-review` stands in for it.** It does what
+neither does: it verifies the spec's binding sections, runs the project's
+tests and tools, judges each criterion's test, and applies the review section
+of each style skill in the knowledge list. The built-in reads no spec and
+loads no skill (measured). mattpocock's launches two sub-agents of its own,
+so it could run only in the main session, never as a ticket's checker, and
+it runs nothing. This keeps 2026-11-24's "New: `check`". The provisional
+section of `flow-implement` (2026-12-01) is gone, and the built-in with it; a
+branch with no spec is still reviewed with the built-in (2026-11-25).
+`CODING_STANDARDS.md` has no role in the flow: style skills reach the check
+through the knowledge list (topic 5). Rejected: the built-in with a
+`CODING_STANDARDS.md`; mattpocock's copied back and edited; `flow-check` plus
+the built-in as an extra bug pass, which would give two reports in two
+vocabularies.
+
+**A fresh checker sub-agent checks in every mode, the conversation included.**
+The main session launches it once the last unit is committed, as topic 1
+requires. The author never judges its own work, and at the end the session's
+context is at its fullest. This ends the temporary departure of 2026-12-01,
+where the author reviewed outside the orchestrated mode. In the conversation
+mode the brief's `Intent` lines, written by the session from what the
+conversation settled, stand in for criteria. Rejected: the session itself at
+the small level; the session itself outside the orchestrated mode.
+
+**One procedure, two scopes.** A ticket's check covers its `Delivers`, the
+doors and out of scope over its diff, and a review of its diff. The whole
+check covers every criterion linked to a commit by its `Criteria:` trailer,
+the suite and tools at the integration tip, doors and out of scope over the
+whole diff, what crosses tickets (the same logic written twice, a later
+ticket undoing an earlier one's criterion), and, line by line, only the merge
+resolutions, which no ticket's check saw: `git show --cc` prints a merge's
+resolution and nothing for a clean merge (measured, `harness-notes.md`, Git).
+With no tickets the whole check is the only one, and reads everything.
+Rejected: the final check repeating the whole procedure; the final check
+reading nothing.
+
+**No proof line in the spec.** The checker builds the criterion → test table
+from the `Criteria:` trailers and the tests of each commit, and reports it.
+This settles topic 2's open assumption; the spec template and `flow-tickets`'
+"What to build" are unchanged. The one who judges a test is the one who
+finds it, so no claim of the author's stands between them, and the checker
+reads the test anyway. Rejected: the implementer
+writing `Proof: <command>` under each criterion (the binding section edited
+in every commit, parallel tickets editing one file); `/flow-spec` writing a
+proof before the code exists, as tlc does, which could name only a seam.
+
+**The checker confirms coverage and judges each test by reading it.** Each
+criterion in scope needs a passing test, run alone so that a selector
+matching nothing cannot pass. The checker reads it and says whether it would
+fail if the criterion were false, at the criterion's values and its strong
+case. A missing test, or an assertion looser than the criterion, is
+`untested`. It runs the tests and edits nothing. From tlc's verifier and
+pstack's `test-behavior-not-implementation`. Rejected: also breaking the code
+and restoring it, and running examples of its own (tlc's full verifier),
+which proves on the real artifact but edits the ticket's working copy;
+coverage only.
+
+**No gate is a script of the flow's.** The project's own commands decide: its
+tests, type checker and linter, as its CI, manifest or `CLAUDE.md` run them.
+A command the project lacks is reported, never invented, and a failure in a
+file the change does not touch is reported as outside it. The trailer join is
+one `git log` command written in the skill (measured 2026-12-01). Whether a
+language skill names or ships a linter configuration for projects with none
+is topic 9's. Rejected: a small script for the join; tlc's proofs file and
+closing validator. Topic 2's premise that no script validates the format
+holds.
+
+**The report is a fixed block handed back in the chat, not a file.** Verdict
+first (`pass`, `fail`, `stopped`), then the range and SHA, the tooling, one
+line per criterion, the doors, out of scope, the findings, `Knowledge:` and
+`Not verified:`. Findings carry the five labels of the style skills, plus
+`spec` for a criterion wrong or contradictory, or a hard-to-reverse choice no
+door holds. A `spec` finding stops for the user (topic 1: a wrong criterion
+goes back to Plan). `bug`, `risk`, `untested` and `standard` go back to
+whoever implemented: the implementer through `SendMessage` in the
+orchestrated mode, the session in the others. The same checker then
+re-checks only the fix commits, once, and a finding still raised is stop 3,
+which now reads "the same failure survives two fixes, or a check's finding
+survives its fix". `preference` goes only to the user. Rejected: the report
+committed as `docs/specs/<slug>/check-<NN>.md` with the commit that closed
+each finding (durable for the PR review, but files whose fate topic 7 has not
+decided); no re-check.
+
+**A style skill's review section holds, for `flow-check`, what
+`python-style`'s already holds:** the two passes in order; the five labels,
+with examples in the language's terms; a finding's form (label, `file:line`,
+why in one sentence, the fix); when to load `design-patterns`; and nothing
+about the flow, so the section works outside it. Written in
+`language-skill-guide.md`, step 4; `python-style` is unchanged. `flow-check`
+states each label in one line, because it runs with no style skill in the
+list (`dev-flow` names no other skill) and a style skill runs without the
+flow. The label names and their one-line meanings so live in two places: an
+exception to invariant 6, kept until topic 11 decides whether the review
+protocol moves to `standards-core`. Rejected: the section also naming the
+language's verification commands (topic 9's); `flow-check` with no labels of
+its own, which would leave a project with no style skill without a bug pass.
+
+**`flow-setup` gains no step.** The check runs the commands the project
+already has and reports what is missing; running tests needs the
+permissions the implementer already needs.
+
+**Edited now:** `flow-check` written; in `flow-implement`, the provisional
+review replaced by a `Check` section and a checker brief, steps 4 and 7 of
+the orchestrated mode, stop 3, and "Checking the loads", which now covers the
+checker; `language-skill-guide.md`, step 4; `dev-flow` to 0.3.0. `flow-spec`,
+`flow-tickets`, `flow-setup` and `python-style` are unchanged.
+
+**Chosen while writing, not discussed; the user may reverse any.** The
+checker reads the ticket's `## Notes` last and never as evidence: they are
+the author's account (tlc's verifier skips the builder's handoff). A working
+copy with uncommitted changes, or whose `HEAD` is not the tip, makes the
+checker hand back `stopped`; the session puts it right and asks it to go on.
+In the one-ticket mode, the ticket that closes the spec's last open ticket is
+followed by a whole check; topic 1 named the whole check only for the
+orchestrated mode, and without it tickets run one at a time would never be
+checked together. Its base, and the spec mode's after a compaction, is the
+parent of the first commit whose `Spec:` trailer names the slug (measured).
+Pass 2 runs only with a style skill in the list, and `flow-check` names no
+skill: loading `design-patterns` is left to the style skill's review section,
+which says when. A plan section the diff leaves stale is `standard`; a
+tooling failure inside the change is labelled by what it shows. The brief
+carries `Base:` and `Tip:` apart; the checker diffs with three dots and lists
+commits with two, since the built-in's two-dot diff showed a commit made on
+the base after the fork as a deleted file. Without a brief, `flow-check` asks
+for the spec and the range, and refuses work the session wrote. No `LICENSE`
+beside `flow-check`: no text was copied, and the ideas taken from tlc and
+pstack are credited here.
+
+## Open
+
+- No type checker was available when `python-style` was written. Its claims
+  about strict typing (parametrised generics, the `Handler` alias) are
+  unverified.
+- Whether `ruff format` keeps the blank line after a docstring was not checked.
+- `python-style` has not been evaluated on real tasks with and without the
+  skill since its rewrite.
+- `~/.claude/skills/python/` and `~/.claude/skills/typescript/` hold older
+  clean-code skills, nested one level too deep to load. Some of their rules
+  contradict `python-style` (subclass polymorphism instead of dispatch tables,
+  loops instead of recursion). The user has not decided whether to delete them.
+- The 48 entries in `~/.claude/commands/` are links to a skill directory that
+  no longer exists.
+- `design-patterns` has not been evaluated on a real task: whether it loads
+  when `python-style` says to, and whether the two tables joined by pattern
+  name lead to the same code the single table did.
+- Of the spec workflow's own skills, `flow-spec`, `flow-tickets`,
+  `flow-implement`, `flow-setup` and `flow-check` are written (2026-11-24 to
+  2026-12-02) and none has run; `flow-consolidate` is not written. Six
+  mattpocock skills are copied verbatim beside them, and all eleven are
+  installed with the plugin (2026-12-01). `sdd-workflow.md` still describes
+  the mattpocock flow, and `content-map.md` still lists a project's
+  `CODING_STANDARDS.md`, which the flow no longer uses (2026-12-02).
+- `flow-implement`'s orchestrated mode has never run. Untested: whether
+  `SendMessage` reaches an implementer or a checker that has already handed
+  back (the re-check leans on it); whether the Agent tool's
+  `isolation: "worktree"` applies to a `general-purpose` sub-agent (a summary
+  of the docs tied it to forks); where a sub-agent's worktree goes and what
+  its branch is called.
+- `flow-check` has never run. Untested: whether a checker finds each
+  criterion's test from the trailers, whether its reading of "would this
+  test fail with the criterion false" catches a weak test, and how long a
+  check takes and costs beside the built-in `code-review`'s US$ 0.12.
+- No skill of `dev-flow` has done real work yet. The Skill tool reaches a
+  plugin's skill by its bare name (2026-12-01), so `grill-with-docs` should
+  reach `grilling` and `domain-modeling`; not run.
+- Whether a sub-agent receives `~/.claude/CLAUDE.md`, as it receives the
+  project's: observed for the sub-agent the built-in `/code-review` launches
+  (2026-12-02, `harness-notes.md`), not for one launched with the Agent tool.
+  The vault's pointer leans on it.
+- Reading a vault note asks for permission in the default (`manual`) mode and
+  not in auto mode; the vault in `permissions.additionalDirectories` removes
+  the prompt for the Read tool, in the session and in its sub-agents
+  (`harness-notes.md`, 2026-12-01). No settings file holds it yet.
+- The check of an implementer's or a checker's loads from its transcript,
+  and the substitution of a missing item, have never run in a real ticket.
+- Whether `design-patterns` loads when `/flow-spec` writes a spec's Shape, as its
+  description says it should: untested.
+- Whether an implementer sub-agent is compacted or fails when its context runs
+  out, and what it sees in either case: untested. The overflow rule of
+  2026-12-01 leans on it; the first run in `url2kindle` is the test.

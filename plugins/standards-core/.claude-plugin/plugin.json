@@ -1,0 +1,8 @@
+{
+  "name": "standards-core",
+  "version": "0.1.0",
+  "description": "What the language standards share: the design-patterns skill (when a pattern is earned, structure rules, SOLID without inheritance, smell → functional form).",
+  "author": {
+    "name": "ismaHenzel"
+  }
+}

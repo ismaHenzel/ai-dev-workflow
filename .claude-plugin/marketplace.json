@@ -1,0 +1,26 @@
+{
+  "name": "dev-standards",
+  "owner": {
+    "name": "ismaHenzel"
+  },
+  "metadata": {
+    "description": "Personal coding standards for Claude Code: one plugin per language, each with a style skill that drives both writing and review, plus standards-core for what they share."
+  },
+  "plugins": [
+    {
+      "name": "standards-core",
+      "source": "./plugins/standards-core",
+      "description": "Shared by every language standard: the design-patterns skill (when a pattern is earned, structure rules, SOLID without inheritance, smell → functional form)."
+    },
+    {
+      "name": "python-standard",
+      "source": "./plugins/python-standard",
+      "description": "Python standard: functional core, dataclasses with behaviour, almost no inheritance, bounded recursion, the Python spelling of each design form, fixed project layout."
+    },
+    {
+      "name": "dev-flow",
+      "source": "./plugins/dev-flow",
+      "description": "The user's spec workflow: Plan → Implement → Check, with Consolidate as the exit. Holds flow-spec, flow-tickets, flow-implement, flow-check and flow-setup, and verbatim copies of the mattpocock-skills they use: grilling, grill-me, grill-with-docs, domain-modeling, tdd, codebase-design."
+    }
+  ]
+}
