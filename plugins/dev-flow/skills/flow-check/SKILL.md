@@ -112,6 +112,9 @@ Each criterion in scope appears once; a struck-through one, never. For each:
   pattern new to the codebase) is `spec`.
 - An out-of-scope row the diff builds is `bug`.
 - A plan section the diff departs from and leaves uncorrected is `standard`.
+- So is a claim of `docs/architecture.md`, or of a section file it points
+  to in `docs/architecture/`, that the diff made false and left as it was: no consolidation reaches a change made without a spec, so this
+  is where the file is kept true.
 
 ### 6. Review the diff
 
@@ -155,7 +158,8 @@ never `bug`.
 - `untested`: a criterion, or a changed path, whose break no test would
   catch.
 - `standard`: a departure from a loaded style skill that makes the code
-  harder to test or change; a plan section left stale.
+  harder to test or change; a plan section or `docs/architecture.md` left
+  stale.
 - `preference`: any other departure from a loaded style skill.
 - `spec`: the spec has to change before the code can be judged: a criterion
   wrong, or contradicting another or the code; a hard-to-reverse choice no

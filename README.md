@@ -23,15 +23,17 @@ Restart Claude Code afterwards. Details: `docs/packaging.md`.
 
 ## The flow
 
-Plan → Implement → Check, with Consolidate as the exit. Today the flow runs
-from the plan to the check; Consolidate is not written yet.
+Plan → Implement → Check, with Consolidate as the exit.
 
 **0. `/flow-setup`** (once per machine and per project). Points
-`~/.claude/CLAUDE.md` at the knowledge vaults, grants read permission on them
-and checks the project has git. Shows each change and asks before writing.
+`~/.claude/CLAUDE.md` at the knowledge vaults, grants read permission on them,
+checks the project has git, and points the project's `CLAUDE.md` at its docs
+(glossary, ADRs, architecture, roadmap). Shows each change and asks before
+writing.
 
-**1. Conversation.** Describe what you want. Optionally `/grill-me` or
-`/grill-with-docs` to be questioned until the idea is settled.
+**1. Conversation.** Describe what you want. Optionally `/flow-grill` or
+`/flow-grill-docs` to be questioned until the idea is settled; the second also
+records the project's glossary as terms are settled.
 
 **2. `/flow-spec`**
 
@@ -80,15 +82,33 @@ not write the code runs `flow-check`:
 On a fail, the main agent fixes and asks for a re-check. The user gets the
 criterion → test table at the end.
 
-**6. Consolidate:** not written yet. The spec stays in `docs/specs/` until
-topic 7 of `docs/topics.md` is settled.
+On a pass, it suggests `/flow-consolidate` for when you accept the work.
+
+**6. `/flow-consolidate`** (once per spec, after you accept the work, usually
+after the PR review). A spec describes a change; once it ships, what still
+holds moves into the project's docs and the spec is deleted:
+
+- decisions hard to reverse that a reader would wonder about become ADRs in
+  `docs/adr/`; one a later spec reverses moves to `docs/adr/superseded/`;
+- `docs/architecture.md` is updated to the shape that holds today, or written
+  whole from the code the first time; a section that grows too long moves to
+  `docs/architecture/<section>.md`, if you accept;
+- what the spec left for later goes to `docs/roadmap.md`;
+- new domain terms go to `GLOSSARY.md`, and new commands to `CLAUDE.md`, only
+  those you accept;
+- lessons that would serve another project go to the knowledge vault, in the
+  folder its contract gives for them, only those you accept;
+- `docs/specs/<slug>/` is deleted. Git keeps it: `git log --grep="^Spec: <slug>$"`.
+
+It stops once and shows all of it before committing. Between consolidations,
+`flow-check` flags an architecture a change made false.
 
 ## Status
 
 - Written: `flow-setup`, `flow-spec`, `flow-tickets`, `flow-implement`,
-  `flow-check`, `python-style`, `design-patterns`.
-- Missing: `flow-consolidate` (topic 7), where a lesson goes (topic 8),
-  TypeScript and Next.js skills (topic 10).
+  `flow-check`, `flow-consolidate`, `python-style`, `design-patterns`.
+- Missing: where a lesson goes (topic 8), TypeScript and Next.js skills
+  (topic 10).
 - Not yet run end to end on a real project.
 
 ## Where to look

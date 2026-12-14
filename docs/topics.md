@@ -38,8 +38,9 @@ Topic numbers stay fixed when a topic closes, because other files cite them.
 Closed: 1, the shape of the loop; 2, what a spec contains (both in
 `decisions.md`, 2026-11-24); 3, large work: tickets (2026-12-01, two
 sections); 4, the mattpocock dependency (2026-11-25); 5, which knowledge the
-flow pulls (2026-12-01); 6, the check (2026-12-02); 14, a setup for the
-flow's base files (2026-12-01).
+flow pulls (2026-12-01); 6, the check (2026-12-02); 7, consolidation and the
+`docs/` of a project (2026-12-13); 14, a setup for the flow's base files
+(2026-12-01).
 
 ## The workflow
 
@@ -54,85 +55,14 @@ are written. So is the knowledge list: its format, how a brief carries it,
 how a load is confirmed and what a missing item does. So is the check:
 `flow-check`, run by a fresh checker sub-agent in every mode against the
 spec's binding sections, the project's own tools and the style skills in the
-list. `flow-setup` writes what the flow relies on outside the plugin, and
-each topic that closes adjusts it. Read both 2026-11-24 sections, the six
-2026-12-01 sections and the 2026-12-02 section of `decisions.md` before any
-topic below.
-
-### 7. Consolidation: the `docs/` of a project
-
-**Question.** What `/flow-consolidate` keeps from a spec, and in which files.
-
-**Known.**
-
-- The user's plan names `AGENTS.md`, `docs/architecture`, ADRs and a roadmap,
-  and has the spec die once it is consolidated. mattpocock's setup creates
-  `GLOSSARY.md` and `docs/adr/`. tlc's one-way doors are, by definition, the
-  decisions worth an ADR.
-- From topic 1: `flow-consolidate` is a user-invoked skill, suggested at the
-  end of `flow-implement` and run once the user accepts the work (after Check, usually
-  after the PR review); it exists only at the medium and large levels.
-- Three fates for a spec, from the sources:
-
-  | Model | The spec after the work | What keeps the docs true | Cost |
-  |---|---|---|---|
-  | The user's plan, tlc | Deleted; what holds moves to architecture and ADRs | One `/flow-consolidate` per spec | The why of a detail that became no ADR is lost |
-  | egm | Kept as a living document in `docs/designs/`, indexed by `SITEMAP.md` | A drift report comparing each document with the code, weekly; the human picks which side changes | Documents pile up and need keeping |
-  | ai-memory's own repository | Kept as a dated `design-*` record with a status banner (shipped, proposed, superseded); `ARCHITECTURE.md` is the current truth | The banner, by hand | An agent that skips the banner reads an old design as current |
-
-- ai-memory's product supersedes pages instead of deleting them and files them
-  in typed folders (`decisions/`, `procedures/`, `_rules/`). egm's
-  `egm-bootstrap` writes a README per directory, bottom-up, for a codebase that
-  has none.
-- ai-memory's `CLAUDE.md` claims Claude Code reads `AGENTS.md` only when no
-  `CLAUDE.md` exists, which matters if a project keeps that `AGENTS.md`.
-  Unverified.
-- From topic 2: the spec is `docs/specs/<slug>/spec.md`, committed, with its
-  tickets beside it; the folder was picked because it fits all three fates.
-  The spec names modules, never file paths, so a drift report would have to
-  find the code by module name. Its `**Status:**` line (`draft`, then
-  `approved` with the user's words) is where a later state such as shipped or
-  superseded would go. Each one-way door carries its literal shape and the
-  alternative rejected, which is what an ADR records; approaches the user
-  rejected that are not doors have a section of their own. Implement keeps
-  Shape true in the commit that departs from it.
-- From topic 3 (2026-12-01): the tickets beside the spec carry a `Status`
-  (`open`, `done`, `split → <NN>b`) and `## Notes` written by each
-  implementer; commits carry `Spec:`, `Ticket:` and `Criteria:` trailers, so
-  git keeps which commit delivered which criterion whatever happens to the
-  files.
-- From topic 6 (2026-12-02): the check's report is handed back in the chat
-  and written to no file. The criterion → test table it builds from the
-  trailers reaches the user in `flow-implement`'s final report; the spec
-  carries no proof line. What `/flow-consolidate` keeps of that table, if
-  anything, is this topic's.
-- Settled 2026-11-25 (`decisions.md`): the glossary and ADRs follow
-  mattpocock's `domain-modeling`, `GLOSSARY.md` at the root and
-  `docs/adr/NNNN-<slug>.md`, created lazily. That skill writes an ADR during
-  the interview, and only when a decision is hard to reverse, surprising
-  without context and a real trade-off; so not every one-way door earns one,
-  against the recommendation below. Its formats:
-  `sources/mattpocock/domain-modeling.adr-format.md` and
-  `domain-modeling.glossary-format.md`.
-- discussions: "plans go stale in a day"; what one practitioner keeps is the
-  decision log ("we tried A, dropped it because B"), which stops the next
-  session from proposing A again. In the spec that is One-way doors and
-  Rejected in the conversation; Shape is the plan.
-- From topic 14 (2026-12-01): whatever a new repository gets reaches it
-  through a project step of `flow-setup`, which today only checks git. What
-  that step writes is this topic's.
-
-**Recommendation.** `docs/architecture.md` (the shape that holds today, edited
-in place), `docs/adr/NNNN-<slug>.md` (one per one-way door), `docs/roadmap.md`,
-and the spec folder deleted in the same commit that consolidates it. Written
-before the egm and ai-memory models were read; to be weighed against them.
-
-**To decide.** What happens to the spec and its tickets: deleted, kept and
-checked for drift, or kept as a dated record; whether its Status line gains states after
-approval; the rest of `docs/` beside the glossary and ADRs (architecture,
-roadmap) and its templates; how a spec's one-way doors meet the ADRs (which
-door earns one, and who writes it: the interview or `/flow-consolidate`, never
-both); how a new repository gets this structure.
+list. So is consolidation: `flow-consolidate` moves what still holds of a
+delivered spec into the project's ADRs, `docs/architecture.md`,
+`docs/roadmap.md`, glossary and `CLAUDE.md`, and deletes the spec, leaving git
+as its archive. `flow-setup` writes what the flow relies on outside the
+plugin, and each topic that closes adjusts it. Read both 2026-11-24 sections,
+the six 2026-12-01 sections, the 2026-12-02 section and the 2026-12-13
+section on the `docs/` of a project in `decisions.md` before any topic
+below.
 
 ### 8. Where a lesson goes: repository, vault or skill
 
@@ -152,17 +82,43 @@ compaction) rather than per piece of work. From topic 14 (2026-12-01): a vault
 may be laid out otherwise. `~/.claude/CLAUDE.md` names each vault with its
 contract file (`AGENTS.md` or `CLAUDE.md` at its root), which says where each
 kind of note goes; the destinations above are the `Software` vault's, and a
-lesson for another vault follows that vault's contract.
+lesson for another vault follows that vault's contract. Settled on 2026-12-13
+(`decisions.md`, the two sections of that day on topic 7): the routing rule
+below, up to the vault; and, at the medium and large levels,
+`/flow-consolidate` proposes a spec's lessons at its stop and writes into the
+vault, as its contract says, only those the user accepts.
 
 **Recommendation.** Routing rule: true only of this repository → its `docs/`
 or `CLAUDE.md`; reusable in another project → the vault; applied three times →
-a skill. One user-invoked `reflect` skill does the sorting and waits for
-approval.
+a skill. One user-invoked `reflect` skill sorts the lessons of work that is
+never consolidated, and waits for approval.
 
-**To decide.** Whether it runs as the last step of Consolidate, on demand, or
-per session; whether the agent writes to the vault itself after approval;
+**To decide.** How a lesson from work that never reaches `/flow-consolidate`
+(the small level, a conversation) reaches the vault: on demand or per
+session; how a project's lesson moves on to `raw/candidates/` or `wiki/`;
 whether a lesson the model alone proposes needs the user's word before it
 becomes a candidate.
+
+### 15. The architecture of a project: when a section moves out
+
+**Question.** How long a section of `docs/architecture.md` may grow before it
+moves to `docs/architecture/<section>.md`.
+
+**Known.** Settled on 2026-12-13 (`decisions.md`, the two sections of that day
+on topic 7): one file, in the repository, with a fixed template (one
+paragraph, then Modules, Flow, Boundaries, Tests, Constraints); a section that
+outgrows it moves to its own file and leaves a line pointing there;
+`/flow-consolidate` proposes the move at its stop and never splits alone. The
+vault never holds a repository's architecture, only the lessons drawn from it.
+The user wants the threshold fixed once two or three more projects are
+measured. First measure: `url2kindle` (`~/coding/html_to_epub`), 79 lines and
+1,781 words for eleven modules, its longest section Boundaries.
+
+**Recommendation.** None yet: measure first. Candidates for the threshold: a
+section's line count, the whole file's token count, the number of modules.
+
+**To decide.** The threshold, once two or three more projects have an
+architecture file.
 
 ## The standards
 
@@ -309,7 +265,7 @@ BeautifulSoup throughout). Found on 2026-11-24:
   as reference: the user's call.
 - Planned order there: `git init`; a review of the package with `python-style`
   and `design-patterns` (the first real use of both since their rewrite);
-  `/grill-with-docs` and `/flow-spec` in one session for the characterization
+  `/flow-grill-docs` and `/flow-spec` in one session for the characterization
   test; then one spec per problem the review found.
 
 **To decide.** Whether to run it (it spawns sub-agents and costs tokens), on

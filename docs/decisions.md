@@ -1011,6 +1011,238 @@ for the spec and the range, and refuses work the session wrote. No `LICENSE`
 beside `flow-check`: no text was copied, and the ideas taken from tlc and
 pstack are credited here.
 
+## 2026-12-13 — the two typed grill commands take the `flow-` prefix
+
+**`grill-me` and `grill-with-docs` are renamed `flow-grill` and
+`flow-grill-docs`; their bodies stay verbatim.** Raised by the user: the names
+point straight at mattpocock's plugin, and they are the entry to the flow, yet
+`/flow` did not list them. Each is seven lines, a description and one call
+(`grilling`, or `grilling` and `domain-modeling`), and nothing calls them by
+name, so only the folder, the `name:` field and the `LICENSE` header changed;
+the header now says "unchanged except its name". This narrows 2026-12-01's
+"the six verbatim copies keep mattpocock's names" to the four the user never
+types: `grilling`, `domain-modeling`, `tdd` and `codebase-design` keep theirs,
+since they call each other by name and their names are generic. A copy that
+is later edited is renamed then, by the 2026-12-01 rule. Rewriting the four as
+the user's own was declined for now. The MIT notice stays beside every copy,
+whatever its name. `dev-flow` goes to 0.4.0.
+
+## 2026-12-13 — the `docs/` of a project, and `flow-consolidate` (topic 7, closed)
+
+The case in front was `url2kindle` (`~/coding/html_to_epub`), whose first
+spec had been delivered, merged and left in `docs/specs/`. Checked on its
+disk first: every criterion of that spec has a `Criteria:` trailer on
+`main`; the spec was already false of the code (its Problem in the present
+of before the change, four fixtures where a fifth was in progress, the arxiv
+golden rewritten after the merge); and it cited "the review" and "item 3 of
+the review", which no file held, so a later review had to rebuild them and
+guessed two names. Already settled, not reopened: the glossary and ADR layout
+(2026-11-25); `/flow-consolidate` user-invoked, run once when the user accepts
+the work, at the medium and large levels only (2026-11-24). The user answered
+sixteen questions, mostly with the recommendation; the departures are said
+below.
+
+**A consolidated spec and its tickets are deleted; git is the archive.** The
+consolidating commit carries `Spec: <slug>`, each ADR ends with
+`git show <sha>:docs/specs/<slug>/spec.md`, and each citation of the spec
+elsewhere in the repository is rewritten to point there. Reason: a spec
+describes a change in the present of before it, so it stops being true of the
+code the day it ships; on `url2kindle` it was false within a week. What still
+holds moves to the files below. Rejected: kept as a dated record with a status
+banner (ai-memory; a grep for a module returns old specs, and an agent that
+skips the banner reads an old plan as current); kept as a living document
+checked by a drift report (egm; rewriting each spec's Problem and Criteria
+does the architecture's job twice); moved to `docs/specs/done/`.
+
+**The Status line gains no state after `approved`.** A spec still in
+`docs/specs/` is, by being there, not consolidated, and the end is its
+deletion. The existing states stay as they are (`draft` and `approved` for a
+spec, `open`, `done` and `split` for a ticket), which the user confirmed. An
+abandoned spec also leaves through `/flow-consolidate`, with no ADR and the
+reason in the commit. Rejected: `shipped`, `superseded by`, `abandoned`.
+
+**The check's criterion → test table is not kept.** The `Criteria:` trailers
+survive the deletion and rebuild it, and the criteria's text is at the commit
+the ADRs cite. This settles what topic 6 left to this topic. Rejected: the
+table in the architecture's Tests section; in the consolidating commit's
+message.
+
+**Beside the glossary and the ADRs, a project gets `docs/architecture.md`, the
+shape that holds today, edited in place, and `docs/roadmap.md`, the work
+decided and not yet specced; its commands go in its `CLAUDE.md`,** which also
+points at the docs (below). `content-map.md` changed with it: the project's
+`CLAUDE.md` no longer holds the architecture. The roadmap is what
+`url2kindle` lacked: the work its spec deferred went to a review that lived
+only in the chat. Rejected: the architecture only; the architecture inside
+`CLAUDE.md`, which costs context in every session; a README per directory
+(egm's `egm-bootstrap`).
+
+**The architecture lives in the repository, not in the vault.** The user asked
+whether it could go to the vault at the user's choice. It stays: `flow-check`
+flags it stale (below) and the fix goes in the commit that changed the code; a
+clone or a machine without the vault would lack it; the vault holds the why
+that outlives one repository (topic 8). It is one file for now. The user's
+concern that one file grows too large, and whether it becomes a folder, is
+topic 15.
+
+**`docs/architecture.md` has a fixed template:** one paragraph on what the
+system does and where one enters it, then `Modules`, `Flow`, `Boundaries`,
+`Tests` and `Constraints`. Headings in English, prose in the project's
+language, modules by the name the code gives them and no file paths (topic
+2's reason: paths go stale), every section present, `None — <why>` complete.
+Rejected: the same with file paths; free form.
+
+**`docs/roadmap.md` is one table in order: `Spec` (the proposed slug), `What it
+resolves`, `Depends on`, `Origin`.** `/flow-consolidate` removes the shipped
+spec's row and adds each Out of scope row that defers work; a row that
+excludes for good stays out. A future spec is named by its slug, never by a
+number: `url2kindle`'s review used "spec 1" for two different specs.
+`/flow-spec` takes a roadmap row's slug for its spec, so the row can be found
+when it ships. Rejected: a loose list; GitHub issues (`gh` is not installed).
+
+**Between consolidations, `flow-check` keeps the architecture true:** a claim
+of `docs/architecture.md` that the diff made false and left is `standard`,
+like a stale plan section, and whoever implemented fixes it in the same cycle.
+A change made without a spec is never consolidated, so nothing else would.
+Rejected: `/flow-consolidate` alone; a drift report on demand (egm).
+
+**A repository that already has code gets its whole `docs/architecture.md`
+from its first consolidation,** read from the code, not only what that spec
+touched: a file that covers half the code reads as if the other half did not
+exist. Cost: that first run reads the whole repository. Rejected: growing
+spec by spec; `flow-setup` writing it before any spec.
+
+**A one-way door earns an ADR when it passes `domain-modeling`'s three
+tests.** A door is hard to reverse and carries a real alternative by
+definition, so the test left is whether a reader of the code would wonder
+why. A row of Rejected in the conversation earns one by the same test, when
+its rejection is not obvious. On `url2kindle`: D2 (the exception hierarchy)
+and D3 (the golden's format) do, D1 (pytest as a dev dependency) does not.
+This drops topic 7's earlier recommendation of one ADR per door, whose
+conflict with `domain-modeling` 2026-11-25 had noted. Rejected: every door;
+every door and every rejected row.
+
+**In the flow only `/flow-consolidate` writes ADRs; the interview writes
+none.** An ADR then records a decision that shipped, never one that fell
+midway, and covers the doors that arose in `/flow-spec` or at Implement's
+stop 2, which never passed through an interview. `flow-grill-docs` gained a
+paragraph: in the interview, `domain-modeling` keeps the glossary and writes
+no ADR; its description no longer promises ADRs. So that copy is no longer
+verbatim: its `LICENSE` header says what changed, and its
+`agents/openai.yaml` went, as the other edited copies' did (2026-12-01).
+`domain-modeling` stays verbatim, so outside the flow a user who asks it for
+an ADR still gets one. Rejected: the interview as the only writer, which
+leaves undocumented the doors it never saw.
+
+**An ADR that a later spec reverses leaves `docs/adr/` and is kept in
+`docs/adr/superseded/`.** The user chose deletion over marking it superseded
+in place, on the condition that the deleted ones stay in one place; the folder
+is chosen while writing, not discussed. `/flow-consolidate` moves it with
+`git mv` and adds `Superseded by ADR-<NNNN> (spec <slug>).` under its title;
+the new ADR cites it. Numbers are never reused: the next one is the highest in
+both folders, plus one. `domain-modeling`, verbatim, scans only `docs/adr/`,
+so if a user asks it for an ADR outside the flow it may reuse the number of a
+moved one. Rejected: marked superseded in place (recommended); edited in
+place.
+
+**`/flow-consolidate` also proposes glossary terms, and writes only those the
+user accepts at its stop.** The user's choice, against the recommendation
+that it leave the glossary to the conversation. Only terms specific to the
+project, in `domain-modeling`'s glossary format. The glossary so has two
+writers, `domain-modeling` in a conversation and this skill with the user's
+yes; "never both" was about ADRs.
+
+**`/flow-consolidate` stops once, before committing.** It shows each ADR, the
+diff of the architecture, the roadmap and `CLAUDE.md`, the glossary terms, the
+citations rewritten, each document the spec cites that is not in the
+repository, and what stays only in git, with the command that reads the spec
+again; it commits on the user's yes. Deleting the spec and writing an ADR
+outlast the session. Rejected: writing and committing straight away.
+
+**`flow-setup` gains a project step: a `# Project docs` block in the project's
+`CLAUDE.md`** naming `GLOSSARY.md`, `docs/adr/` (with `superseded/`),
+`docs/architecture.md`, `docs/roadmap.md` and `docs/specs/`, and how to find a
+consolidated spec in git. The files themselves are created when something is
+written in them. Reason: the project's `CLAUDE.md` reaches every session and
+its sub-agents (measured in topic 5), so even a session outside the flow
+finds the docs. Not an `AGENTS.md`: whether Claude Code reads one beside a
+`CLAUDE.md` is still unverified (`harness-notes.md`). Rejected: empty files
+from the templates; nothing in the setup. The user approved it and wants to
+come back to the architecture being a single file (topic 15).
+
+**A spec cites only what is on disk.** `flow-spec` gained the rule, and its
+reviewer's first question now counts each document the spec cites that is not
+in the repository. `/flow-consolidate` names such a document at its stop,
+since what it held is gone with the spec. Rejected: relying on the roadmap
+alone; checking only at the consolidation, which on `url2kindle` would have
+come after the spec, the tickets and the merge.
+
+**Chosen while writing, not discussed; the user may reverse any.**
+`/flow-consolidate` takes the slug, runs on the current branch, and refuses a
+spec with an open ticket or a criterion with no `Criteria:` trailer reachable
+from `HEAD`, unless the user says the work was abandoned. Where the spec, the
+ticket notes and the code disagree, it writes what the code does now. It
+loads `domain-modeling` with the Skill tool for both formats; a door's
+decision, shape and reason make the ADR's paragraph, its alternative the
+Considered Options. When the deferred work is already listed in another
+document of the repository, the roadmap row cites it, and the stop offers to
+move that list into the roadmap: the conversation's question on
+`url2kindle`'s review was left unanswered, so the run asks it rather than
+deciding. The commands the work introduced go into the project's `CLAUDE.md`;
+with none, it creates one with them and suggests `/flow-setup`. Citations of
+the spec are found with `git grep` on the slug and the path. `flow-implement`
+suggests `/flow-consolidate <slug>` once the whole check passes, in every mode
+with a spec. No `LICENSE` beside `flow-consolidate`: no text was copied; the
+spec that dies comes from the user's plan and tlc, the stale-document check
+from egm's drift report, and the archive that loses nothing from ai-memory.
+`dev-flow` goes to 0.5.0.
+
+## 2026-12-13 — the architecture's files, and a spec's lessons for the vault (part of topics 15 and 8)
+
+Asked by the user once topic 7 closed: which files make up the architecture,
+what goes to the vault, what stays in the repository. The `Software` vault's
+own contract already answered the last two: "Documentação de um repositório
+(setup, specs, ADRs) fica no repositório; aqui entra só a lição
+reaproveitável, em `raw/projects/`." The user took every recommendation.
+
+**The architecture is one file until a section outgrows it; that section
+then moves to `docs/architecture/<section>.md`, and the file keeps its heading
+with one line pointing there.** Every reader still starts at one path, and only
+what grew is split. `/flow-consolidate` proposes the move at its stop and never
+splits on its own; `flow-check`, `flow-spec` and `flow-setup`'s block count the
+section files as part of the architecture. The threshold is fixed after two or
+three more projects have been measured (topic 15, narrowed to it). The first
+file, `url2kindle`'s, is 79 lines and 1,781 words for eleven modules.
+Rejected: a folder with one file per section from the start; a folder per area
+of the system; a README per code directory with the file as a map (egm).
+
+**What is true only of a repository stays in it; a lesson that would serve
+another project goes to the vault.** What must change in the commit that
+changes the code stays in the repository. A repository's architecture never
+goes to the vault; a lesson drawn from it may.
+
+**`/flow-consolidate` proposes a delivered spec's lessons at its stop, and
+writes those the user accepts into the vault,** in the folder and format that
+vault's contract gives for a project's lessons (`raw/projects/` in
+`Software`), after the repository's commit. Committing or syncing the vault is
+the user's. The skill names no vault path or folder: it reads the contract of
+the vault `~/.claude/CLAUDE.md` names (topic 14). This settles two of topic 8's
+questions for the medium and large levels: the lessons are drawn at the end of
+Consolidate, and the agent writes them after the user's yes. Topic 8 keeps
+the lessons of work never consolidated, what happens to a lesson after
+`raw/projects/`, and provenance. Rejected: a separate skill run on demand
+(topic 8's recommendation); leaving it all to topic 8.
+
+**The first run's commit keeps the single file;** a later consolidation
+reorganises it if the threshold calls for it.
+
+**Chosen while writing, not discussed; the user may reverse any.** The lessons
+sit in step 6 beside the glossary and the commands, one note per lesson,
+saying where it was learnt and whether it was measured or only inferred; with
+no vault named, one line says so. On `url2kindle` the fresh session ran
+before this step existed, so its lessons were drafted by the session that
+wrote the skill.
+
 ## Open
 
 - No type checker was available when `python-style` was written. Its claims
@@ -1030,11 +1262,26 @@ pstack are credited here.
   name lead to the same code the single table did.
 - Of the spec workflow's own skills, `flow-spec`, `flow-tickets`,
   `flow-implement`, `flow-setup` and `flow-check` are written (2026-11-24 to
-  2026-12-02) and none has run; `flow-consolidate` is not written. Six
-  mattpocock skills are copied verbatim beside them, and all eleven are
-  installed with the plugin (2026-12-01). `sdd-workflow.md` still describes
+  2026-12-02) and none has run; `flow-consolidate` is written (2026-12-13)
+  and has run once, without its commit (below). Mattpocock copies sit beside
+  them, and the plugin is installed (2026-12-01). `sdd-workflow.md` still describes
   the mattpocock flow, and `content-map.md` still lists a project's
   `CODING_STANDARDS.md`, which the flow no longer uses (2026-12-02).
+- `flow-consolidate` ran once, on `url2kindle`'s first spec (2026-12-13), in
+  a fresh `claude -p` session in a worktree, on the branch
+  `consolidate/teste-de-caracterizacao-e-erros-do-pacote`, allowed to edit
+  and to read git but not to commit: 61 turns, about 6½ minutes, US$ 2.73.
+  It found the work delivered, loaded `domain-modeling` and read both
+  formats and every module, and wrote two ADRs (D2 and D3; none for D1), a
+  `docs/architecture.md` of 79 lines and 1,781 words whose figures matched
+  the code where checked, a roadmap of ten rows and a `CLAUDE.md` with the
+  commands. It rewrote four citations of the spec, three of them "spec 1",
+  found by reading rather than by its search; named the review that was
+  never saved; proposed twelve glossary terms; and stopped before its commit.
+  Untested: the commit step, the abandoned path, an ADR reversed, an
+  existing architecture edited in place. The run's permissions denied it
+  `uv run pytest` and `pandoc --version`, so the test counts it wrote rest on
+  the ticket notes.
 - `flow-implement`'s orchestrated mode has never run. Untested: whether
   `SendMessage` reaches an implementer or a checker that has already handed
   back (the re-check leans on it); whether the Agent tool's
@@ -1046,7 +1293,7 @@ pstack are credited here.
   test fail with the criterion false" catches a weak test, and how long a
   check takes and costs beside the built-in `code-review`'s US$ 0.12.
 - No skill of `dev-flow` has done real work yet. The Skill tool reaches a
-  plugin's skill by its bare name (2026-12-01), so `grill-with-docs` should
+  plugin's skill by its bare name (2026-12-01), so `flow-grill-docs` should
   reach `grilling` and `domain-modeling`; not run.
 - Whether a sub-agent receives `~/.claude/CLAUDE.md`, as it receives the
   project's: observed for the sub-agent the built-in `/code-review` launches

@@ -10,7 +10,8 @@ lives in one place. The vault explains a rule; it never restates it.
 |---|---|---|
 | Tooling (formatter, linter, type checker, tests) | Everything a tool can enforce | Run by hook or CI |
 | User `~/.claude/CLAUDE.md` | What every session on this machine needs and no skill carries: which knowledge vaults exist, where, and each one's contract file (written by `/flow-setup`) | Every session |
-| Project `CLAUDE.md` | Facts of one repository: commands, architecture, local decisions | Every session in that repo, sub-agents included |
+| Project `CLAUDE.md` | Facts of one repository every session needs: its commands, and where its docs are (written by `/flow-setup` and `/flow-consolidate`) | Every session in that repo, sub-agents included |
+| Project docs: `GLOSSARY.md`, `docs/adr/`, `docs/architecture.md`, `docs/roadmap.md` | Its domain terms, its decisions hard to reverse, the shape that holds today, the work decided and not yet specced (`decisions.md`, 2026-12-13) | When a session plans or checks a change in that repo |
 | Project `CODING_STANDARDS.md` | Which style skill the repo follows, plus its local exceptions | Read by review tools |
 | Style skill (`<language>-style`) | How the user writes that language, for every project | When code in that language is written or reviewed |
 | Design skill (`design-patterns`) | Which form a design takes, in any language | At design moments: a new module or project, a smell, a pattern question, a module-wide review |
@@ -63,7 +64,7 @@ today; `raw/` is dated record and is hidden from default searches.
 | Books, articles, courses, benchmarks as read | `raw/research/` |
 | Candidate rules still being tried, with each use recorded | `raw/candidates/` |
 | Audit reports and review findings | `raw/audits/` |
-| Lessons from one project | `raw/projects/` |
+| Lessons from one project, proposed by `/flow-consolidate` and accepted by the user (a repository's own docs never come here) | `raw/projects/` |
 | Unprocessed material | `raw/inbox/` |
 
 A `wiki/` note names the skill whose rule it explains in its `skill:` property

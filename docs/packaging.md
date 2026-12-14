@@ -43,11 +43,13 @@ dependencies (`decisions.md`, 2026-11-24), holding the flow's skills
 (`flow-spec`, `flow-tickets` and `flow-implement`, each derived from
 mattpocock's `to-spec`, `to-tickets` or `implement` and edited; 2026-11-24 and
 2026-12-01; and `flow-setup`, written here, which prepares a machine and a
-project for the others) and verbatim copies of the mattpocock
-skills they use (`grilling`, `grill-me`, `grill-with-docs`,
+project for the others), mattpocock's `grill-me` and `grill-with-docs`
+copied unchanged but renamed `flow-grill` and `flow-grill-docs` (2026-12-13),
+and verbatim copies of the mattpocock skills they use (`grilling`,
 `domain-modeling`, `tdd`, `codebase-design`; 2026-11-25).
 Each copy keeps the MIT notice in a `LICENSE` beside its `SKILL.md`, headed by
-the version and commit it came from and whether it is verbatim or edited.
+the version and commit it came from and whether it is verbatim, renamed or
+edited.
 
 Every language plugin lists `standards-core` in `dependencies` in its
 `plugin.json`, because its style skill tells the agent to load

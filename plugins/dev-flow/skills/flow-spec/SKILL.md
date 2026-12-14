@@ -20,9 +20,11 @@ asking again.
 
 ### 1. Explore
 
-Read the code the change crosses, and the project's glossary, ADRs and
-architecture notes where they exist. Write in the project's vocabulary and
-conform to its ADRs.
+Read the code the change crosses, and, where they exist, the project's
+`GLOSSARY.md`, `docs/adr/`, `docs/architecture.md` (with the section files
+it points to) and `docs/roadmap.md`.
+Write in the project's vocabulary and conform to its ADRs. When the work is
+a row of the roadmap, take that row's slug for the spec.
 
 Done when every module the Shape will name is one you have read, so each
 `(exists)` you write is true: that module already does what the criteria will
@@ -127,6 +129,11 @@ status stays `draft`. Then commit the spec folder on its own and suggest
   literal shape, or as a snippet a prototype produced, marked as such.
 - **Headings stay exactly as in the template, in English;** prose follows the
   project's language. Agents find sections by heading.
+- **Cite only what is on disk.** Every document the spec cites is a path in
+  the repository or an item of Knowledge: a review or plan that lived only in
+  the conversation is gone for the implementer, the checker and the reader
+  after the spec is consolidated. Save it first, or write what the spec needs
+  from it into the spec.
 
 **Criteria.**
 
@@ -261,7 +268,8 @@ Read <path>, then the code it names. Your job is to read and report; leave
 every file as it is.
 
 Answer four questions:
-1. What would you have to guess to implement this?
+1. What would you have to guess to implement this? Count each document the
+   spec cites that is not in the repository.
 2. Which criterion could no test decide?
 3. Which criteria contradict each other, or the code they rely on?
 4. Which hard-to-reverse choice does the change make that the "One-way doors"

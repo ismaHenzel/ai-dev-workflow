@@ -238,6 +238,13 @@ the model; not observed in a transcript.
   two installed plugins with a skill of the same name.
 - `cc-plugin-agents-md@builtin` is enabled (`claude plugin list`); what it
   does was not read.
+- **Whether `AGENTS.md` is read beside a `CLAUDE.md` is still unknown.** On
+  2026-12-13 (2.1.346), `claude -p` in two fresh git folders under the
+  session's scratch directory, one with only an `AGENTS.md`, one with both
+  files, each holding a canary word, loaded neither project file: the
+  session quoted only `~/.claude/CLAUDE.md`. So the test says nothing about
+  `AGENTS.md`; a folder outside `/tmp`, or one already trusted, may behave
+  otherwise. Not repeated.
 - `${CLAUDE_PLUGIN_ROOT}` is the plugin's root folder in Claude Code, according
   to EGM's `execution-instructions.md` (`sources/egm/`). Not tried here.
 

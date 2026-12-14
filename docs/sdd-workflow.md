@@ -1,8 +1,8 @@
 # Minimal spec-driven workflow
 
 > **Being replaced.** The user's own flow (`dev-flow`) is decided in
-> `decisions.md`, 2026-11-24 to 2026-12-02; its `flow-spec`, `flow-tickets`,
-> `flow-implement` and `flow-check` are written, `flow-consolidate` is not,
+> `decisions.md`, 2026-11-24 to 2026-12-13; its `flow-spec`, `flow-tickets`,
+> `flow-implement`, `flow-check` and `flow-consolidate` are written,
 > and `setup-matt-pocock-skills` is gone. The flow uses no
 > `CODING_STANDARDS.md`: style skills reach `flow-check` through the
 > knowledge list. This file describes the

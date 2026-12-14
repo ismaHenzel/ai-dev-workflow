@@ -90,7 +90,7 @@ The spec flow in use today, described in `../sdd-workflow.md`.
 | `implement-spec.md` | Orchestrated variant: one implementer sub-agent per ticket in its own worktree, a merger sub-agent, a draft PR. Its integration branch, worktrees and frontier became `flow-implement`'s orchestrated mode; its copy was deleted (2026-12-01). |
 | `tdd.md`, `code-review.md`, `grilling.md` | What `implement` calls and what precedes `to-spec`. `code-review.md` was read for topic 6: two axes, standards and spec, in two parallel sub-agents; not taken, since it launches sub-agents of its own and runs nothing (`decisions.md`, 2026-12-02). |
 | `grill-me.md`, `grill-with-docs.md` | The two commands in front of `grilling`; the second also calls `domain-modeling`. Copied 2026-11-25. |
-| `domain-modeling.md`, `domain-modeling.adr-format.md`, `domain-modeling.glossary-format.md` | The glossary and ADR layout a project adopts (`decisions.md`, 2026-11-25): files created lazily, an ADR only when a decision is hard to reverse, surprising and a real trade-off. Copied 2026-11-25 from the skill's `SKILL.md`, `ADR-FORMAT.md` and `GLOSSARY-FORMAT.md`; behind topic 7. |
+| `domain-modeling.md`, `domain-modeling.adr-format.md`, `domain-modeling.glossary-format.md` | The glossary and ADR layout a project adopts (`decisions.md`, 2026-11-25): files created lazily, an ADR only when a decision is hard to reverse, surprising and a real trade-off. Copied 2026-11-25 from the skill's `SKILL.md`, `ADR-FORMAT.md` and `GLOSSARY-FORMAT.md`. `flow-consolidate` writes ADRs and glossary terms in these formats, and applies the three tests to a spec's one-way doors (2026-12-13). |
 
 1.3.1 also ships `retro`, `triage`, `wayfinder` and `improve-codebase-architecture`,
 none of which was read.
@@ -130,7 +130,11 @@ narrowed to one-way doors and approaches the user rejected; its risks section
 was folded into criteria, out of scope and assumptions; its five-stage review
 was judged too heavy for every spec. Topic 6 (2026-12-02) took nothing new:
 its fresh reviewer of the diff is what topic 1 already required of the check.
-Still behind topic 7 (specs kept and checked for drift, instead of deleted). Topic 5 (2026-12-01) took nothing
+Topic 7 (2026-12-13) rejected its fate for a spec, kept and checked by a
+drift report, because the user's spec describes a change rather than the
+system; what it took is the drift report's question, asked by `flow-check` of
+`docs/architecture.md` in every diff. `egm-bootstrap`'s README per directory
+was rejected for one architecture file. Topic 5 (2026-12-01) took nothing
 from it: its optional `<project>-elephant` skill, which points the model at a
 project's context, is the job of the project's `CLAUDE.md`, which sub-agents
 receive, and of the spec's knowledge list.
@@ -150,8 +154,11 @@ repository was not read for that.
 | `architecture-storage.md` | Pages supersede each other instead of being deleted; each page records which sessions support it and whether its origin is the operator, a tool or the model; consolidation refuses a standing `_rules/` page supported only by tool output; typed folders such as `decisions/`, `procedures/`, `_rules/`; memory tiers with decay. |
 | `claude-md.md` | Its `CLAUDE.md`: one `@AGENTS.md` import, with the claim that Claude Code 2.1.277 and later reads `AGENTS.md` only when no `CLAUDE.md` exists. Not verified here. |
 
-Behind topics 7 (what happens to a spec, typed folders) and 8 (provenance
-before a lesson becomes a rule; consolidating per session).
+Topic 7 (2026-12-13) took the archive that loses nothing: a consolidated
+spec is deleted and stays in git, and a reversed ADR is kept in
+`docs/adr/superseded/`; it rejected the dated record with a status banner.
+Still behind topic 8 (provenance before a lesson becomes a rule;
+consolidating per session).
 
 ## discussions
 

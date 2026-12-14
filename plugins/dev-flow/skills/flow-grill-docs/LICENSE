@@ -1,6 +1,8 @@
-This skill is a verbatim copy of `grill-me` from mattpocock-skills 1.3.1
+This skill is a copy of `grill-with-docs` from mattpocock-skills 1.3.1
 (github.com/mattpocock/skills, commit 49dd158d1076134a641b33efb035946536778336),
-unchanged. The original's licence follows, unchanged.
+edited: renamed `flow-grill-docs`, its description no longer promises ADRs,
+and a paragraph says the interview writes none (dev-standards, 2026-12-13).
+The original's licence follows, unchanged.
 
 MIT License
 

@@ -1,6 +1,6 @@
 ---
 name: flow-setup
-description: Prepare this machine, and the project in the current directory, for the dev-flow skills - the knowledge vaults in ~/.claude/CLAUDE.md, their read permission, and git. Shows each change and asks before writing; safe to run again.
+description: Prepare this machine, and the project in the current directory, for the dev-flow skills - the knowledge vaults in ~/.claude/CLAUDE.md, their read permission, git, and a pointer to the project's docs in its CLAUDE.md. Shows each change and asks before writing; safe to run again.
 disable-model-invocation: true
 ---
 
@@ -84,6 +84,37 @@ should see that. Outside one, offer `git init`. The first commit is the
 user's: what it holds is their call.
 
 Done when the directory is in a repository, or the user declined.
+
+### 4. Where the project's docs are
+
+`/flow-spec` reads the project's glossary, ADRs, architecture and roadmap,
+and `/flow-consolidate` writes them; the project's `CLAUDE.md` reaches every
+session and its sub-agents, so a session outside the flow finds them too.
+
+Read the `CLAUDE.md` at the repository's root. Show the block below, and on
+yes add it, or edit the block already there; keep the rest of the file as it
+is, and never write the block twice. With no `CLAUDE.md`, create one holding
+the block. Create none of the files it names: each is created when there is
+something to write in it.
+
+```markdown
+# Project docs
+
+Read what exists before planning a change; a file is missing until there is
+something to write in it.
+
+- `GLOSSARY.md`: the domain's terms.
+- `docs/adr/`: decisions hard to reverse, and why; `docs/adr/superseded/`
+  holds the ones a later spec reversed.
+- `docs/architecture.md`: the shape that holds today; a long section may
+  sit in `docs/architecture/`. A change that makes it false corrects it in
+  the same commit.
+- `docs/roadmap.md`: work decided and not yet specced, in order.
+- `docs/specs/<slug>/`: specs not yet consolidated, and their tickets. A
+  consolidated spec is in git: `git log --grep="^Spec: <slug>$"`.
+```
+
+Done when the block is in the project's `CLAUDE.md`, or the user declined.
 
 ## Report
 

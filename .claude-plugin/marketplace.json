@@ -20,7 +20,7 @@
     {
       "name": "dev-flow",
       "source": "./plugins/dev-flow",
-      "description": "The user's spec workflow: Plan → Implement → Check, with Consolidate as the exit. Holds flow-spec, flow-tickets, flow-implement, flow-check and flow-setup, and verbatim copies of the mattpocock-skills they use: grilling, grill-me, grill-with-docs, domain-modeling, tdd, codebase-design."
+      "description": "The user's spec workflow: Plan → Implement → Check, with Consolidate as the exit. Holds flow-spec, flow-tickets, flow-implement, flow-check, flow-consolidate and flow-setup; flow-grill and flow-grill-docs, mattpocock's grill-me and grill-with-docs renamed (flow-grill-docs edited to write no ADR); and verbatim copies of the mattpocock-skills they use: grilling, domain-modeling, tdd, codebase-design."
     }
   ]
 }

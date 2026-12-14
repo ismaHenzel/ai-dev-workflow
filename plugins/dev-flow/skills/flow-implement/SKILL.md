@@ -167,6 +167,13 @@ settled, one claim per line, each one a test could decide.
 Tell the user the checker's criteria lines, which name each criterion's test,
 its `preference` findings and its `Not verified` line.
 
+**After the whole check passes,** in every mode with a spec, end by
+suggesting `/flow-consolidate <slug>` for when the user accepts the work,
+usually after the pull request's review: the review still reads the spec,
+and the consolidation deletes it. In the one-ticket mode that is after the
+ticket that closed the spec's last open ticket; the conversation mode has no
+spec to consolidate.
+
 ## Orchestrated
 
 The main session builds nothing itself. It launches the implementers and the
@@ -216,8 +223,9 @@ session launches sub-agents.
    `git diff <merge>^1 <merge>` shows one ticket's diff; the final checker's
    report, whose criteria lines name each criterion's test; each knowledge
    item not loaded or loaded under another name, by any implementer or
-   checker, for the user to correct the spec's list; and what was not
-   verified. Push and the pull request are the user's.
+   checker, for the user to correct the spec's list; what was not verified;
+   and the `/flow-consolidate` suggestion (Check, above). Push and the pull
+   request are the user's.
 
 If your own context is compacted, re-read the spec and the tickets on
 `spec/<slug>`, and `git worktree list`: a merged ticket is done, and an
