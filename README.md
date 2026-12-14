@@ -2,6 +2,10 @@
 
 [Português](README.pt-BR.md)
 
+> **Status: early, version 0.x.** Used on one real project so far. Some
+> paths have never run (listed under "Open" in `docs/decisions.md`), and the
+> flow has not been evaluated against other spec flows. Expect changes.
+
 A spec-driven workflow for Claude Code, packaged as the `dev-flow` plugin:
 plan a change in a spec, build it test-first, have a checker that did not
 write it verify it, then fold what still holds into the project's own docs and
@@ -76,8 +80,8 @@ claude plugin install dev-flow@ai-dev-workflow
 ```
 
 Restart Claude Code afterwards. Details: `docs/packaging.md`. The flow loads
-whatever knowledge a spec lists; the author's own style skills are in the
-`dev-standards` repository.
+whatever knowledge a spec lists; the author's own style skills live in a
+separate repository, `dev-standards`, not public yet.
 
 ## The flow
 
@@ -170,6 +174,12 @@ It stops once and shows all of it before committing. Between consolidations,
   (topic 8); when a section of the architecture moves to a file of its own
   (topic 15). Evaluating the flow against other spec flows is topic 12 in
   `dev-standards`.
+
+## License
+
+MIT (`LICENSE`), for the work in this repository. Each copy of Matt Pocock's
+skills keeps his MIT notice in the `LICENSE` beside it, and the reference
+copies in `docs/sources/` keep their own licences.
 
 ## Where to look
 

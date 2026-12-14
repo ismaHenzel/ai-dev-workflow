@@ -2,6 +2,10 @@
 
 [English](README.md)
 
+> **Estado: inicial, versão 0.x.** Usado até agora em um projeto real. Há
+> caminhos que nunca rodaram (listados em "Open" no `docs/decisions.md`), e o
+> fluxo ainda não foi avaliado contra outros fluxos de spec. Espere mudanças.
+
 Um fluxo de desenvolvimento guiado por spec para o Claude Code, empacotado como
 o plugin `dev-flow`: planejar uma mudança numa spec, construir test-first,
 ter a verificação feita por um agente que não escreveu o código, e depois
@@ -78,8 +82,8 @@ claude plugin install dev-flow@ai-dev-workflow
 ```
 
 Depois, reinicie o Claude Code. Detalhes em `docs/packaging.md`. O fluxo
-carrega o conhecimento que a spec listar; as skills de estilo do autor estão
-no repositório `dev-standards`.
+carrega o conhecimento que a spec listar; as skills de estilo do autor ficam
+num repositório separado, `dev-standards`, ainda não público.
 
 ## O fluxo
 
@@ -177,6 +181,12 @@ outra, o `flow-check` aponta uma arquitetura que uma mudança deixou falsa.
   (tópico 8); quando uma seção da arquitetura ganha um arquivo próprio (tópico
   15). Avaliar o fluxo contra outros fluxos de spec é o tópico 12, no
   `dev-standards`.
+
+## Licença
+
+MIT (`LICENSE`), para o trabalho deste repositório. Cada cópia das skills do
+Matt Pocock mantém o aviso MIT dele no `LICENSE` ao lado, e as cópias de
+referência em `docs/sources/` mantêm as licenças delas.
 
 ## Onde olhar
 
