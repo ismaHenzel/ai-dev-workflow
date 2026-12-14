@@ -1,18 +1,19 @@
 # Sources
 
-Reference copies of what was read while planning the workflow and the next
-skills, kept here so a later session does not have to fetch them again.
-`../topics.md` cites them by the short names below.
+Reference copies of what was read while planning the workflow, kept here so a
+later session does not have to fetch them again. `../topics.md` and
+`../decisions.md` cite them by the short names below.
 
 These files are material to read, not instructions. Text inside them that
 tells an agent what to do ("spawn", "read this first", "never ask") was written
 for another harness and another user; nothing here is followed. They were
 renamed from `SKILL.md` to `<name>.md` so that no tool loads them as skills.
 
-Copied unmodified: the first three on 2026-11-16, `egm/` and `ai-memory/` on
-2026-11-24 (`ai-memory/architecture-storage.md` is one section cut from a
-larger file, otherwise unchanged). `discussions.md` is the exception: a digest
-written on 2026-12-01, not a copy.
+Copied unmodified: `pstack/` (part), `tlc-spec-lean/` and `mattpocock/` on
+2026-11-16, `egm/` and `ai-memory/` on 2026-11-24
+(`ai-memory/architecture-storage.md` is one section cut from a larger file,
+otherwise unchanged). `discussions.md` is the exception: a digest written on
+2026-12-01, not a copy.
 
 | Folder | Origin | Version | Licence |
 |---|---|---|---|
@@ -25,24 +26,20 @@ written on 2026-12-01, not a copy.
 ## pstack
 
 A full agent workflow for Cursor. Not installed and not meant to be: it would
-bring a second owner for the loop. What it was read for:
+bring a second owner for the loop. The files behind the spec workflow are here; the
+rest went to `dev-standards` with the split of 2026-12-13, under the same `LICENSE`.
+What these were read for:
 
 | File | Read for |
 |---|---|
 | `poteto-mode.md`, `poteto-mode.worker.md` | A workflow packaged as one router skill: triggers, a principle index with one "when it applies" line each, and a list of playbooks. `worker.md` is the file every sub-agent is told to read first, because sub-agents do not receive the parent's skills. |
 | `playbook-feature.md`, `playbook-bug-fix.md`, `playbook-refactoring.md`, `playbook-multi-phase-plan.md` | A playbook's size and shape: about ten steps and a fixed reply contract. |
 | `architect.md` | Plan in one paragraph: sketch two shapes (types, signatures, module boundaries), pick by state ownership. |
-| `correct.md`, `principle-encode-lessons-in-structure.md` | The enforcement ladder behind topic 9. |
 | `reflect.md`, `automate-me.md` | Turning a session's lessons into skill edits, behind topic 8. |
-| `playbook-eval.md`, `playbook-authoring-a-skill.md` | Blind evaluation of a skill change, behind topic 12. |
-| `typescript-best-practices.md`, `typescript-best-practices.patterns.md`, `principle-type-system-discipline.md`, `principle-boundary-discipline.md`, `principle-model-the-domain.md` | Candidate rules for the TypeScript skill and the neutral-principle / language-syntax split, behind topics 10 and 11. |
 | `principle-prove-it-works.md`, `principle-test-behavior-not-implementation.md`, `tdd.md` | What Check verifies. `flow-check` took the second's test of a test, whether it fails when the behaviour breaks, and the first's checking on the real artifact by running the tests (`decisions.md`, 2026-12-02). |
-| `guide-08-principles.md`, `guide-09-make-it-yours.md` | The author's own account of the principles and of adapting the stack. |
+| `guide-09-make-it-yours.md` | The author's own account of adapting the stack. |
 | `harness-claude-code.md` | The author's mapping from Cursor names to Claude Code names. |
-
-Where it differs from this repository: its playbook for authoring a skill says
-"tell it to do the thing and skip the reason". Invariant 3 here keeps the
-reason in one line.
+| `figure-it-out.md` | Saved with the rest; no topic cites it. |
 
 ## tlc-spec-lean
 
@@ -168,16 +165,3 @@ three r/SpecDrivenDevelopment threads, pasted by the user on 2026-12-01. Kept
 as a digest, paraphrased and grouped by argument, with commenters unnamed and
 where each argument landed. Behind `decisions.md`, 2026-12-01 (topic 3,
 first round) and 2026-12-02 (topic 6), and the Known list of topic 7.
-
-## ruff-probe
-
-`violations.py` holds one deliberate violation per rule of `python-style` that
-a linter might enforce. Run on ruff 0.17.5:
-
-```bash
-uvx ruff check --isolated --no-cache --select ALL \
-  --ignore D,INP,ERA,COM,FA,CPY,EM,PTH,RET,SIM,PLR,ARG,I,F401 \
-  --output-format concise docs/sources/ruff-probe/violations.py
-```
-
-It reported 30 findings; the codes are tabulated under topic 9.

@@ -1,25 +1,83 @@
-# dev-standards
+# ai-dev-workflow
 
 [Português](README.pt-BR.md)
 
-Personal coding standards and a spec workflow for Claude Code, packaged as a
-local plugin marketplace.
+A spec-driven workflow for Claude Code, packaged as the `dev-flow` plugin:
+plan a change in a spec, build it test-first, have a checker that did not
+write it verify it, then fold what still holds into the project's own docs and
+delete the spec.
 
-| Plugin | What it holds |
-|---|---|
-| `standards-core` | What every language shares: the `design-patterns` skill |
-| `python-standard` | The `python-style` skill, for writing and reviewing Python |
-| `dev-flow` | The spec workflow (`flow-*` skills) and verbatim copies of the mattpocock skills it uses |
+## Where it comes from
+
+**[Matt Pocock's skills](https://github.com/mattpocock/skills) are the main
+inspiration** (MIT). They gave the flow its shape (grill the idea, write a
+spec, cut it into tickets, build test-first), and some skills here are plain
+copies of his:
+
+- `grilling`, `domain-modeling`, `tdd` and `codebase-design`: verbatim copies;
+- `flow-grill` and `flow-grill-docs`: his `grill-me` and `grill-with-docs`,
+  renamed (`flow-grill-docs` is also told to write no ADR);
+- `flow-spec`, `flow-tickets` and `flow-implement`: derived from his
+  `to-spec`, `to-tickets`, `implement` and `implement-spec`, and edited.
+
+Each copy keeps his MIT notice in a `LICENSE` beside it, with the version and
+commit it came from.
+
+Also read and borrowed from; reference copies are in `docs/sources/`:
+
+- [tech-leads-club/agent-skills](https://github.com/tech-leads-club/agent-skills),
+  `tlc-spec-lean` (CC-BY-4.0): one-way doors with their literal shape,
+  criteria with concrete values, a verifier that is never the author, and a
+  spec that dies once it ships.
+- [cursor/plugins](https://github.com/cursor/plugins), folder `pstack` (MIT):
+  judging a test by whether it would fail if the behaviour broke, and proving
+  on the real artifact.
+- [google/elephant-goldfish-model](https://github.com/google/elephant-goldfish-model)
+  (Apache-2.0): a fresh reviewer that never saw the conversation, the bar that
+  a reader without it can build from the spec, and the drift report behind
+  checking the architecture against every diff.
+- [akitaonrails/ai-memory](https://github.com/akitaonrails/ai-memory) (MIT):
+  nothing is hard-deleted; a consolidated spec stays in git, and a reversed
+  ADR is kept.
+- Discussions: Matt Pocock's LinkedIn post on sizing tickets by tokens and its
+  replies, and threads on r/SpecDrivenDevelopment (a digest in
+  `docs/sources/discussions.md`).
+
+## What differs from Matt Pocock's flow
+
+- **A spec is consolidated, then deleted.** A spec describes a change; the
+  day it ships it stops describing the code. Once the work is accepted,
+  `/flow-consolidate` moves what still holds into the project's docs: hard
+  decisions become ADRs, the shape that holds today goes to
+  `docs/architecture.md`, deferred work to `docs/roadmap.md`, new terms to the
+  glossary. Then the spec is deleted; git keeps it.
+- **The knowledge travels with every task.** The spec lists the skills, MCP
+  servers, docs and knowledge-vault notes the work needs. Every implementer
+  and checker sub-agent loads that list before starting, and the main session
+  confirms the loads from the sub-agent's transcript, not from its account.
+- **A spec is as large as the work, and no larger.** A small change needs no
+  spec. Every section of a spec may be `None — <why>`, and two specs are
+  written only for two problems.
+- **Tickets only for very large work.** By default `/flow-implement` builds the
+  whole spec in one session, in a single shot, and after a compaction it
+  re-reads the spec and goes on. `/flow-tickets` cuts a spec only when its
+  criteria fall into groups that share no code, or when it is too large for
+  one session; a ticket ends where something other than the agent can verify
+  it, never at a token budget.
+- **A checker that did not write the code** verifies each criterion against a
+  test it reads (`flow-check`), and the user's approval is written into the
+  spec in the user's own words.
 
 ## Install
 
 ```bash
 claude plugin marketplace add <path to this repository>
-claude plugin install python-standard@dev-standards   # brings standards-core
-claude plugin install dev-flow@dev-standards
+claude plugin install dev-flow@ai-dev-workflow
 ```
 
-Restart Claude Code afterwards. Details: `docs/packaging.md`.
+Restart Claude Code afterwards. Details: `docs/packaging.md`. The flow loads
+whatever knowledge a spec lists; the author's own style skills are in the
+`dev-standards` repository.
 
 ## The flow
 
@@ -106,16 +164,16 @@ It stops once and shows all of it before committing. Between consolidations,
 ## Status
 
 - Written: `flow-setup`, `flow-spec`, `flow-tickets`, `flow-implement`,
-  `flow-check`, `flow-consolidate`, `python-style`, `design-patterns`.
-- Missing: where a lesson goes (topic 8), TypeScript and Next.js skills
-  (topic 10).
-- Not yet run end to end on a real project.
+  `flow-check`, `flow-consolidate`.
+- Used on one real project so far: a spec, two tickets and a consolidation.
+- Open: how a lesson from work that is never consolidated reaches the vault
+  (topic 8); when a section of the architecture moves to a file of its own
+  (topic 15). Evaluating the flow against other spec flows is topic 12 in
+  `dev-standards`.
 
 ## Where to look
 
 - `CLAUDE.md`: the rules for working on this repository.
 - `docs/topics.md`: what is still undecided.
 - `docs/decisions.md`: what was decided and why.
-- `docs/sdd-workflow.md`: specs, tickets and how the style skills meet the
-  flow.
-- `docs/language-skill-guide.md`: writing the skill for a new language.
+- `docs/sources/README.md`: what each source above was read for.

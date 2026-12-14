@@ -1,108 +1,15 @@
 # Decisions
 
-Short record of choices made while building the standards, with the reason.
-Read before reversing one. Newest section last. The long form of any of these
-belongs in the Obsidian vault.
+Short record of choices made while building the spec workflow, with the
+reason. Read before reversing one. Newest section last. The long form of any
+of these belongs in the Obsidian vault.
 
-## 2026-11-14 — `python-style`, first version
-
-**One skill for writing and for review.** The knowledge is the same; two skills
-would repeat the rules and drift apart. Review is a section of the same file.
-
-**The skill is in English.** Requested by the user. Identifiers are English;
-docstrings and messages follow the language of each project.
-
-**Recursion stays the preferred form for stateful repetition.** The user finds
-"the same function again with the next argument" clearer than a loop with
-reassigned variables, and accepts the cost. The model case is following an
-API's next link. An audit recommended capping recursion at 50 steps and using
-loops for pagination; the user declined.
-
-**Recursion is capped at 500 steps under the default limit.** Measured on
-CPython 3.14, one frame per step: synchronous recursion works to about 990
-steps and fails at 1000; `async` already fails at 990. After
-`sys.setrecursionlimit(5000)`, 4000 steps work in both. Cost: 1000 pages of
-100 items took about 48 ms recursive against 28 ms with a loop. Hence: a
-`max_*` ceiling in the code, at most 500 steps by default, an application may
-raise the limit at its composition root, a library never does.
-
-**Recursive state lives in a private step with required parameters.** State
-kept in defaulted parameters caused a real defect in the user's own code: a
-recursive call that did not pass `max_iterations` on, resetting it silently.
-With required parameters the same mistake is a `TypeError`.
-
-**Review is two passes with five labels.** An audit showed the first review
-section was a style checklist. Applied to the user's own files it found the
-style departures and missed the worst defects: a retry that could never fire
-because the wrapped function translated the exception first, a password stored
-without hashing on update, unauthenticated read routes. Behaviour is now traced
-first, and a departure from the standard is never labelled `bug`.
-
-**Libraries built on a mutable tree are exempt from "do not mutate".** The
-user's HTML pipeline mutates BeautifulSoup trees throughout, as the library
-intends. Without the exemption a review would flag every one.
-
-**Design patterns and SOLID are inside the language skill,** as a reference
-file read on demand, in smell → form shape. A pattern is never reported as
-missing; a smell is reported with the form that resolves it.
-
-**Kept against the audit's advice:** `slots=True` as a dataclass default (the
-audit would make it optional); a blank line after a function docstring (the
-user's habit; ruff's `D202` objects to it).
-
-## 2026-11-14 — repository and packaging
-
-**One marketplace, one plugin per language.** Reasons in `packaging.md`.
-
-**No shared design plugin until a second language skill exists.** The same
-rule the standard applies to code: no abstraction before the second case.
-
-**The skill states the rule; the Obsidian vault holds the reason.** Mapping in
-`content-map.md`.
-
-## 2026-11-16 — shared design skill, vault contract
-
-**Design moved out of the language skill into `design-patterns`,** in a new
-`standards-core` plugin. This reverses two entries of 2026-11-14: "Design
-patterns and SOLID are inside the language skill" and "No shared design plugin
-until a second language skill exists". The user asked for it before the second
-skill: a TypeScript skill and a Next.js skill on top of it are planned, and
-three skills would have carried the same table. It also lets design be decided
-where there is no language yet (a plan, a spec) or no style skill.
-
-**The cut is "names no language construct".** Moved: when a pattern is earned,
-the five structure rules, SOLID, the smell and pattern-name columns with a
-neutral form. Kept in `python-style`: the Python spelling of each form, the
-composition root in code, layouts, module order.
-
-**The cut has been checked against one language only.** Each neutral form is
-believed writable in TypeScript; nothing was written to confirm it. The test
-and what to do when a row fails are in `language-skill-guide.md`.
-
-**`design-patterns` loads at design moments, not with every edit.** Its rules
-apply when a module is created or a smell is resolved. The everyday rules that
-touch design (no inheritance, the dispatch table) stay in the language skill,
-which therefore still works alone on an ordinary edit. The cost: the language
-skill has to say when to load the other.
-
-**The review protocol stays in each language skill for now.** Its `bug` and
-`risk` examples are written in the language's terms. Only the phrasing of a
-design finding moved.
-
-**Provenance left the skill.** The structure rules "start with the data" and
-"a function receives only what it uses" come from Arjan Codes's design
-material. The skill no longer says so; the note belongs in the vault under
-`wiki/design-patterns/`.
-
-**The vault is `Software`, and its `wiki/` explains rules without restating
-them.** The rule is the skill, so in the vault's contract a `wiki/` note
-points at a skill through its `skill:` property. Folder mapping
-in `content-map.md`.
-
-**No sub-agent yet.** The two with a clear job are a reviewer that reads a
-diff cold with the style skills preloaded, and a vault librarian that ingests
-`raw/` into `wiki/`. The first belongs to the check step of the user's own
-workflow, which is not designed; the second has nothing to ingest yet.
+Until 2026-12-13 this repository and `dev-standards` were one, named
+`dev-standards`; the entries on its style skills and their packaging went
+there with the split (last section). Files these entries name that now live
+in `dev-standards`: `content-map.md`, `language-skill-guide.md`, the plugins
+`python-standard` and `standards-core`, `docs/sources/ruff-probe/` and part
+of `docs/sources/pstack/`.
 
 ## 2026-11-24 — the shape of the spec workflow (topic 1)
 
@@ -837,36 +744,6 @@ description, in its `plugin.json` and in the marketplace, still named
 `to-spec`, `implement-spec` and `setup-matt-pocock-skills`; both were
 rewritten, and the plugin went to 0.2.0.
 
-## 2026-12-01 — the plugins are installed, not linked (part of topic 13)
-
-**This repository is added as a local marketplace, and `python-standard`,
-`standards-core` and `dev-flow` are installed from it at user scope; the
-eleven links in `~/.claude/skills/` are gone.** Asked by the user, so the
-plugins are installable and testable as they stand and each change reaches
-Claude Code through the plugin, instead of one link per skill: `flow-setup`
-had just shown that every new skill needed a link of its own, outside the
-repository. This does now what topic 13 and `packaging.md` had left for the
-move out of `html_to_epub/`.
-
-**An edit reaches the next session with nothing to run.** A plugin from a
-directory marketplace is read from its folder: `claude plugin update`
-reports nothing to update, and a new session saw a line appended to a skill
-seconds before (`harness-notes.md`). So updating it in Claude Code, as the
-user put it, is starting a session or running `/reload-plugins`; a version
-bump records a rule change and is not needed to load it. Rejected: a GitHub
-marketplace, where every change would wait for a push to the default branch;
-keeping the links.
-
-**Bare names still work.** The Skill tool launches `design-patterns` and `tdd`
-by their bare names, and `/flow-tickets` typed bare opens
-`/dev-flow:flow-tickets`, so no skill's text changed, and a spec list naming
-`python-style` still loads it. Installing `python-standard` installed
-`standards-core` with it, as its `dependencies` entry asks.
-
-**When this folder moves out of `html_to_epub/`, the marketplace is added
-again from the new path** (`packaging.md`; not tried). `flow-setup` still
-installs nothing, since it runs from inside `dev-flow` (topic 14).
-
 ## 2026-12-02 — the check (topic 6, closed)
 
 The user took every recommendation. One fact was measured first
@@ -1243,23 +1120,50 @@ no vault named, one line says so. On `url2kindle` the fresh session ran
 before this step existed, so its lessons were drafted by the session that
 wrote the skill.
 
+## 2026-12-13 — the flow leaves `dev-standards` for a repository of its own
+
+**`dev-flow` now lives in `ai-dev-workflow`; `python-standard` and
+`standards-core` stay in `dev-standards`.** Asked by the user: the standards
+are the user's own compositions for the flow, and may be a repository apart.
+Nothing in the plugins tied them: no file of `dev-flow` names `python-style`,
+`design-patterns` or `standards-core`, no style skill names the flow, and
+`dev-flow` declares no dependency (checked by search). It carries 2026-11-30's
+cut, process in one plugin and knowledge in others, to the repositories: the
+flow changes when the way of working changes, the standards when a technology
+does; the flow carries the mattpocock MIT copies, the standards only the
+user's work; and the flow is the part another person could use as it is.
+
+**How it was split; chosen while applying, not discussed, and the user may
+reverse any.** `ai-dev-workflow` is a clone of `dev-standards` at the topic 7
+commit, so both keep the shared history; its `origin` is the GitHub
+repository `ismaHenzel/ai-dev-workflow`, which already held that history.
+`dev-standards` lost its `origin`, which pointed at the same repository, and
+waits for a GitHub repository of its own. Each file went to the side whose
+plugin it governs: `decisions.md` by entry, `topics.md` by topic (8 and 15
+here, 9 to 13 there), `docs/sources/` by the topic each source is behind
+(`pstack` file by file, its `LICENSE` in both), `harness-notes.md` and
+`sdd-workflow.md` here, `content-map.md` and `language-skill-guide.md` there.
+The marketplace here is named `ai-dev-workflow`, so the plugin is installed as
+`dev-flow@ai-dev-workflow`; the standards keep the `dev-standards` marketplace
+and their ids. Rejected: one repository; rewriting each history with
+`git filter-repo`, which is not installed and would trim two shared commits.
+
+**What still crosses the line.** A knowledge plugin owes the flow a
+description `/flow-spec` can propose and a review section `flow-check` can
+apply. That contract stays where it was written (2026-12-01), in
+`dev-standards`' `language-skill-guide.md`, step 4; `flow-check` still states
+the five labels in one line each (2026-12-02), now across two repositories.
+Topic 11 there (what moves to `standards-core`) inherits this.
+
+**The README credits its sources.** At the user's request, `README.md` links
+each repository the flow was built from, names mattpocock's skills as the main
+inspiration and the copies as copies, and says what differs: the spec
+consolidated into the project's docs and then deleted, the knowledge carried
+into every task, a spec kept as small as the work, and tickets only for very
+large work.
+
 ## Open
 
-- No type checker was available when `python-style` was written. Its claims
-  about strict typing (parametrised generics, the `Handler` alias) are
-  unverified.
-- Whether `ruff format` keeps the blank line after a docstring was not checked.
-- `python-style` has not been evaluated on real tasks with and without the
-  skill since its rewrite.
-- `~/.claude/skills/python/` and `~/.claude/skills/typescript/` hold older
-  clean-code skills, nested one level too deep to load. Some of their rules
-  contradict `python-style` (subclass polymorphism instead of dispatch tables,
-  loops instead of recursion). The user has not decided whether to delete them.
-- The 48 entries in `~/.claude/commands/` are links to a skill directory that
-  no longer exists.
-- `design-patterns` has not been evaluated on a real task: whether it loads
-  when `python-style` says to, and whether the two tables joined by pattern
-  name lead to the same code the single table did.
 - Of the spec workflow's own skills, `flow-spec`, `flow-tickets`,
   `flow-implement`, `flow-setup` and `flow-check` are written (2026-11-24 to
   2026-12-02) and none has run; `flow-consolidate` is written (2026-12-13)

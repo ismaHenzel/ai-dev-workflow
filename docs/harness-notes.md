@@ -293,5 +293,15 @@ Installed on this machine (read from `~/.claude/settings.json` and
 - The Obsidian CLI needs the desktop app open. Calling it with the app closed
   starts the app instead of answering.
 - The vault `Software` is at `~/Documents/Obsidian_Vault/Software`.
-- This repository is under git, with `origin` on GitHub (checked
-  2026-11-24). The vault had no git on 2026-11-16; not checked since.
+- This repository is under git, with `origin` on GitHub,
+  `ismaHenzel/ai-dev-workflow` (2026-12-13). `dev-standards`, from which it
+  was split that day, has no remote. The vault is in git since 2026-12-13.
+- Claude Code 2.1.346 (2026-12-13). Two directory marketplaces at user scope:
+  `ai-dev-workflow` (`~/coding/ai-dev-workflow`), with `dev-flow`, and
+  `dev-standards` (`~/coding/dev-standards`), with `python-standard` and
+  `standards-core`. Moving `dev-flow` took `claude plugin uninstall
+  dev-flow@dev-standards`, `claude plugin marketplace add` of the new folder
+  and `claude plugin install dev-flow@ai-dev-workflow`; a fresh `claude -p`
+  session then listed `dev-flow:flow-check`, `python-standard:python-style`
+  and `standards-core:design-patterns` (the other `flow-*` skills are
+  user-invoked, so absent from the model's list).

@@ -35,6 +35,10 @@ files a topic names before discussing it.
 Facts about Claude Code that several topics lean on are in `harness-notes.md`.
 
 Topic numbers stay fixed when a topic closes, because other files cite them.
+Topics 9 to 13 are the standards' and stayed in `dev-standards` when the flow
+moved here (2026-12-13); a number is never reused in either repository.
+Benchmarking `flow-spec` against other spec flows is part of topic 12 there,
+beside the method for evaluating a skill blind.
 Closed: 1, the shape of the loop; 2, what a spec contains (both in
 `decisions.md`, 2026-11-24); 3, large work: tickets (2026-12-01, two
 sections); 4, the mattpocock dependency (2026-11-25); 5, which knowledge the
@@ -60,7 +64,7 @@ delivered spec into the project's ADRs, `docs/architecture.md`,
 `docs/roadmap.md`, glossary and `CLAUDE.md`, and deletes the spec, leaving git
 as its archive. `flow-setup` writes what the flow relies on outside the
 plugin, and each topic that closes adjusts it. Read both 2026-11-24 sections,
-the six 2026-12-01 sections, the 2026-12-02 section and the 2026-12-13
+the five 2026-12-01 sections, the 2026-12-02 section and the 2026-12-13
 section on the `docs/` of a project in `decisions.md` before any topic
 below.
 
@@ -119,173 +123,3 @@ section's line count, the whole file's token count, the number of modules.
 
 **To decide.** The threshold, once two or three more projects have an
 architecture file.
-
-## The standards
-
-### 9. Rules a tool can enforce
-
-**Question.** Whether a rule that a linter enforces leaves the skill's prose.
-
-**Known.** pstack `/correct` ranks fixes: architecture, then types or a lint
-whose error names the fix, then a test, then documentation last, because
-nothing fails when an agent skips a written rule. Probed on ruff 0.17.5, one
-violation each; all of these fired:
-
-| Rule in `python-style` | Ruff code |
-|---|---|
-| `print` only in the CLI | `T201` |
-| Lazy logging arguments; no root logger | `G004`, `LOG015` |
-| Type hints on every signature | `ANN001`, `ANN201` |
-| `str \| None` | `UP045` |
-| No blind `except` | `BLE001`, `E722` |
-| `raise ... from exc` | `B904` |
-| Never raise bare `Exception` | `TRY002` |
-| No `shell=True`; no SQL from string formatting | `S602`, `S605`, `S608` |
-| Timeout on `requests` calls (other clients not covered) | `S113` |
-| Timezone-aware datetimes | `DTZ005` |
-| `zip(strict=True)` | `B905` |
-| A loop that is a comprehension | `PERF401` |
-| Nothing blocking on the event loop (partial) | `ASYNC210`, `ASYNC230`, `ASYNC251` |
-| Options are keyword-only (booleans only) | `FBT001`, `FBT002` |
-| Slips: `!= None`, mutable default | `E711`, `B006` |
-
-Nothing fired for: a bare `dict` annotation (a type checker's job), import-time
-effects, inheritance, mutation of arguments, dependency direction.
-
-Copying a configuration into a project is for `python-style` to say, not for
-`flow-setup`: `dev-flow` names no other skill (topics 1 and 14).
-
-From topic 6 (2026-12-02): `flow-check` runs the project's own tests, type
-checker and linter, as its CI, manifest or `CLAUDE.md` run them, and reports
-a command the project lacks instead of inventing one; the flow has no script
-of its own. A linter therefore reaches the check only through the project's
-configuration, or through a style skill's review section telling the checker
-to run it. Whether a style skill names the language's commands for a project
-with none was left here; the guide's step 4 does not ask for them.
-
-**Recommendation.** A `references/ruff.toml` in `python-style`, copied into new
-projects and run on changed files during review; the fully covered bullets
-leave `SKILL.md` and a short table of code → rule replaces them; the guide
-gains a step asking of every rule "what enforces this?".
-
-**To decide.** Whether covered rules leave the prose; type hints in tests;
-whether the standard's configuration runs in a project that has its own.
-
-**Not done.** The probe file and its command are in `sources/ruff-probe/` and
-`sources/README.md`. No configuration file was written. The selection was not run
-against the skill's own examples or the user's code. `ruff format` and `D202`
-are still unchecked. Whether `import-linter` can enforce dependency direction
-was not tried.
-
-### 10. TypeScript and Next.js skills
-
-**Question.** What grounds them and in which order they are written.
-
-**Known.**
-
-- No TypeScript written by the user was found on this machine.
-- pstack `typescript-best-practices` covers type discipline only. Rows worth
-  testing against the user's code: brands created only by a verifying type
-  guard; the simplest total type; constructive modelling; the narrowing
-  hierarchy; schema before hand-written guard; object arguments except on hot
-  paths. Its examples were not type-checked here.
-- `paths` in a skill's frontmatter restricts automatic loading to sessions
-  working with matching files (Claude Code docs). A style skill must also load
-  when a project is being created, so `paths` does not fit it.
-- Writing the TypeScript skill is the test of the `design-patterns` cut
-  (`language-skill-guide.md`).
-- What a knowledge plugin owes the flow (a description `/flow-spec` can
-  propose it by, a review section `flow-check` applies) is written for
-  language skills only, in step 4 of `language-skill-guide.md` (topic 5,
-  2026-12-01). Whether a framework skill owes the same is this topic's.
-
-**To decide.** Which repositories are the evidence; whether Next.js waits for
-TypeScript; what a framework skill contains.
-
-### 11. What else moves to `standards-core`
-
-**Question.** Whether boundary and type discipline (`python-style` sections 1
-and 8) and the review protocol become shared.
-
-**Known.** pstack splits the same way: a language-neutral principle of fifteen
-lines, and a language skill that only gives the syntax.
-
-**Recommendation.** Wait for the TypeScript skill, then move what is identical
-in both.
-
-### 12. Evaluating a skill blind
-
-**Question.** How a skill change is tested before it is trusted.
-
-**Known.** pstack's eval playbook: the candidate gets a request that looks
-organic, in a directory with no word such as "eval" in it; a separate judge
-scores outputs under neutral labels; which files the candidate opened is read
-from its transcript, never from its own account. The audit in step 7 of
-`language-skill-guide.md` tells the sub-agent to follow only the skill, so it
-is not blind. Two entries under "Open" in `decisions.md` wait on this.
-
-The user wants to benchmark `dev-flow`'s `flow-spec` against other spec flows,
-after every workflow topic is closed and a first version is built (said
-2026-11-25). Raised for that:
-
-- **Measure downstream, not by the spec reviewer's own questions,** which
-  `flow-spec` was built around and would favour. Replay a past change: restore
-  the code to before it, keep its tests as a hidden oracle, have each flow
-  write a spec from the same conversation, give each spec to a fresh
-  implementer, count oracle tests passed and the guesses it reports.
-- **Identical input:** one recorded conversation, and the answers to
-  `flow-spec`'s two stops written in advance, the same for every contender.
-- **At least three runs per contender,** neutral labels for the judge, reads
-  checked in transcripts.
-- **Contenders:** mattpocock's `to-spec`, from the clone at
-  `~/coding/mattpocock-skills` (the plugin was uninstalled, topic 4), or with
-  the plugin installed at local scope in the test folder; tlc only as text
-  (its validators were not copied); egm needs its plugin installed (the
-  user's call); GitHub's spec-kit was not read. `flow-spec` and mattpocock's
-  `to-spec` are user-invoked, so a sub-agent gets the `SKILL.md` path in the
-  brief, or each run is its own session; whether `claude -p` runs a
-  user-invoked skill is untested.
-- **Cost:** about 20 to 30 runs per task.
-
-The intended target is `../` (`url2kindle`, an HTML-to-EPUB converter whose
-code Fable generated: about 2,000 lines in `src/url2kindle/`, 11 modules,
-BeautifulSoup throughout). Found on 2026-11-24:
-
-- No git. `git init` and a first commit come before anything, so a change can
-  be replayed and the flow can commit.
-- No tests. `refactor-wip/baseline/` holds four saved pages (arxiv, substack,
-  weng, willison) and each one's conversion metrics (words, figures, formulas,
-  tables, headings): the natural seam for a characterization test, and a
-  first `/flow-spec` run. The JSON paths point at a lost scratchpad and no
-  script regenerates them. Unverified: whether a conversion runs offline (it
-  reports "download: http") and that formulas need `node`.
-- `refactor-wip/` also holds a half-done refactor from 2026-11-16 (new
-  `errors.py`, `config.py`, rewritten `fetch`, `extract`, `mathfix`, `images`,
-  `profiles`), unread; `original-src/` equals `src/`. Continue, drop or keep
-  as reference: the user's call.
-- Planned order there: `git init`; a review of the package with `python-style`
-  and `design-patterns` (the first real use of both since their rewrite);
-  `/flow-grill-docs` and `/flow-spec` in one session for the characterization
-  test; then one spec per problem the review found.
-
-**To decide.** Whether to run it (it spawns sub-agents and costs tokens), on
-which task, and whether step 7 of the guide is rewritten around it.
-
-## Housekeeping
-
-### 13. Loose ends
-
-- `~/.claude/skills/python/` and `~/.claude/skills/typescript/`: older skills
-  that contradict `python-style`; and 48 dead links in `~/.claude/commands/`.
-- Done 2026-12-01: the plugins are installed from this repository as a local
-  marketplace, and the links in `~/.claude/skills/` are gone (`decisions.md`,
-  `packaging.md`). Installing is not a `flow-setup` step: the setup runs from
-  inside `dev-flow` and cannot install itself, and naming other plugins would
-  break topic 1's rule that `dev-flow` names no other skill (topic 14).
-- The user's plan (2026-11-25): test `dev-flow` end to end in `../`
-  (`url2kindle`), then move this repository out of `html_to_epub/`. The move
-  leaves the marketplace's stored path stale, so it is added again from the
-  new path (`packaging.md`); Claude Code's memory folder for this project is
-  keyed by its path and stays behind.
-- The vault has no git; `DESENVOLVER COM IA.md` sits at its root; the
-  Templates core plugin does not point at `_templates/`.

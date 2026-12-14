@@ -1,25 +1,85 @@
-# dev-standards
+# ai-dev-workflow
 
 [English](README.md)
 
-Padrões de código pessoais e um fluxo de spec para o Claude Code,
-empacotados como um marketplace local de plugins.
+Um fluxo de desenvolvimento guiado por spec para o Claude Code, empacotado como
+o plugin `dev-flow`: planejar uma mudança numa spec, construir test-first,
+ter a verificação feita por um agente que não escreveu o código, e depois
+levar o que ainda vale para os docs do próprio projeto e apagar a spec.
 
-| Plugin | O que tem |
-|---|---|
-| `standards-core` | O que toda linguagem compartilha: a skill `design-patterns` |
-| `python-standard` | A skill `python-style`, para escrever e revisar Python |
-| `dev-flow` | O fluxo de spec (skills `flow-*`) e cópias literais das skills do mattpocock que ele usa |
+## De onde ele vem
+
+**[As skills do Matt Pocock](https://github.com/mattpocock/skills) são a
+principal inspiração** (MIT). Elas deram a forma do fluxo (interrogar a ideia,
+escrever uma spec, cortar em tickets, construir test-first), e algumas skills
+daqui são cópias diretas das dele:
+
+- `grilling`, `domain-modeling`, `tdd` e `codebase-design`: cópias literais;
+- `flow-grill` e `flow-grill-docs`: o `grill-me` e o `grill-with-docs` dele,
+  renomeados (o `flow-grill-docs` também foi instruído a não escrever ADR);
+- `flow-spec`, `flow-tickets` e `flow-implement`: derivadas do `to-spec`,
+  `to-tickets`, `implement` e `implement-spec` dele, e editadas.
+
+Cada cópia mantém o aviso MIT dele num `LICENSE` ao lado, com a versão e o
+commit de onde veio.
+
+Também foram lidos e aproveitados; as cópias de referência estão em
+`docs/sources/`:
+
+- [tech-leads-club/agent-skills](https://github.com/tech-leads-club/agent-skills),
+  `tlc-spec-lean` (CC-BY-4.0): decisões difíceis de reverter com a forma
+  literal, critérios com valores concretos, quem verifica nunca é quem
+  escreveu, e a spec que morre depois de entregue.
+- [cursor/plugins](https://github.com/cursor/plugins), pasta `pstack` (MIT):
+  julgar um teste por ele falhar quando o comportamento quebra, e provar no
+  artefato real.
+- [google/elephant-goldfish-model](https://github.com/google/elephant-goldfish-model)
+  (Apache-2.0): um revisor novo, que não viu a conversa; o padrão de que quem
+  não a viu consegue construir a partir da spec; e o relatório de divergência
+  por trás de conferir a arquitetura a cada diff.
+- [akitaonrails/ai-memory](https://github.com/akitaonrails/ai-memory) (MIT):
+  nada é apagado de vez; a spec consolidada fica no git, e um ADR revertido é
+  guardado.
+- Discussões: o post do Matt Pocock no LinkedIn sobre dimensionar tickets por
+  tokens e as respostas a ele, e threads do r/SpecDrivenDevelopment (um resumo
+  em `docs/sources/discussions.md`).
+
+## O que muda em relação ao fluxo do Matt Pocock
+
+- **A spec é consolidada e depois apagada.** Uma spec descreve uma mudança; no
+  dia em que é entregue, deixa de descrever o código. Aceito o trabalho, o
+  `/flow-consolidate` leva o que ainda vale para os docs do projeto: decisões
+  difíceis de reverter viram ADRs, a forma que vale hoje vai para o
+  `docs/architecture.md`, o trabalho adiado para o `docs/roadmap.md`, os termos
+  novos para o glossário. Depois a spec é apagada; o git a guarda.
+- **O conhecimento vai junto com cada tarefa.** A spec lista as skills, os
+  servidores MCP, os docs e as notas do vault de conhecimento de que o
+  trabalho precisa. Todo sub-agente que implementa ou verifica carrega essa
+  lista antes de começar, e a sessão principal confere o carregamento pelo
+  transcript do sub-agente, não pelo relato dele.
+- **A spec tem o tamanho do trabalho, e não mais.** Uma mudança pequena não
+  precisa de spec. Toda seção de uma spec pode ser `None — <por quê>`, e só
+  se escrevem duas specs para dois problemas.
+- **Tickets só para trabalho muito grande.** Por padrão, o `/flow-implement`
+  constrói a spec inteira numa sessão, de uma vez só, e depois de uma
+  compactação relê a spec e segue. O `/flow-tickets` só corta uma spec quando
+  os critérios caem em grupos que não compartilham código, ou quando ela é
+  grande demais para uma sessão; um ticket termina onde algo além do agente
+  consegue verificá-lo, nunca num orçamento de tokens.
+- **Um agente que não escreveu o código** confere cada critério contra um
+  teste que ele lê (`flow-check`), e a aprovação do usuário fica escrita na
+  spec, com as palavras dele.
 
 ## Instalação
 
 ```bash
 claude plugin marketplace add <caminho deste repositório>
-claude plugin install python-standard@dev-standards   # traz o standards-core junto
-claude plugin install dev-flow@dev-standards
+claude plugin install dev-flow@ai-dev-workflow
 ```
 
-Depois, reinicie o Claude Code. Detalhes em `docs/packaging.md`.
+Depois, reinicie o Claude Code. Detalhes em `docs/packaging.md`. O fluxo
+carrega o conhecimento que a spec listar; as skills de estilo do autor estão
+no repositório `dev-standards`.
 
 ## O fluxo
 
@@ -111,19 +171,18 @@ outra, o `flow-check` aponta uma arquitetura que uma mudança deixou falsa.
 ## Estado
 
 - Escritas: `flow-setup`, `flow-spec`, `flow-tickets`, `flow-implement`,
-  `flow-check`, `flow-consolidate`, `python-style`, `design-patterns`.
-- Faltam: para onde vai uma lição aprendida (tópico 8), skills de TypeScript e
-  Next.js (tópico 10).
-- Ainda não foi rodado de ponta a ponta num projeto real.
+  `flow-check`, `flow-consolidate`.
+- Usado até agora num projeto real: uma spec, dois tickets e uma consolidação.
+- Em aberto: como uma lição de trabalho que nunca é consolidado chega ao vault
+  (tópico 8); quando uma seção da arquitetura ganha um arquivo próprio (tópico
+  15). Avaliar o fluxo contra outros fluxos de spec é o tópico 12, no
+  `dev-standards`.
 
 ## Onde olhar
 
 - `CLAUDE.md`: as regras para trabalhar neste repositório.
 - `docs/topics.md`: o que ainda não foi decidido.
 - `docs/decisions.md`: o que foi decidido e por quê.
-- `docs/sdd-workflow.md`: specs, tickets e como as skills de estilo entram no
-  fluxo.
-- `docs/language-skill-guide.md`: como escrever a skill de uma nova
-  linguagem.
+- `docs/sources/README.md`: para que cada fonte acima foi lida.
 
 Os docs e as skills deste repositório são escritos em inglês.
