@@ -23,7 +23,12 @@ If the reference is ambiguous, ask.
 ## Before starting
 
 - If the directory is not in a git repository, stop and suggest
-  `/flow-setup`: every unit ends in a commit.
+  `/flow-setup`: every unit ends in a commit. If the repository has no
+  commit yet (`git rev-parse --verify -q HEAD` prints nothing), ask the user
+  to make the first one: the check's base is a commit.
+- If `git status --short` lists changes, name them and ask whether they
+  belong to this work, before starting: each must end in a commit or be set
+  aside, since the checker stops on a working copy with uncommitted changes.
 - If the spec's `**Status:**` is still `draft`, ask before running it.
 - Note the commit you start from (`git rev-parse HEAD`): it is the check's
   base.
@@ -46,7 +51,11 @@ Every mode, and every implementer sub-agent, builds this way.
   in the vault. A name that merely resembles it may be another skill. Say
   which items you could not load, and go on. Leave the spec's list as it is:
   the user confirmed it, and corrects it from your report.
-- Call the Skill tool with `tdd` at the seams the spec agreed.
+- Call the Skill tool with `tdd` at the seams the spec agreed: its Test
+  seams are the confirmation `tdd` asks for, so do not ask again. In the
+  conversation mode, use the seams the conversation settled; where it
+  settled none, choose them and name them in the line that says what you
+  load.
 - Type-check and run single test files often; the full suite at the end of
   each unit. Each unit ends in green tests and a commit; do not stop between
   units.
@@ -95,10 +104,14 @@ this.
 1. Read the ticket, the spec, and the `## Notes` of the tickets that block it.
 2. Build its criteria as above; a ticket that delivers no criterion is done
    when the full suite stays green.
-3. In the last commit, set the ticket's `**Status:** done` and replace `None.`
-   under `## Notes` with what the next reader needs: each departure from the
-   plan (already corrected in the spec) and what was left to a later ticket.
-4. In this session, run the check (below) and stop.
+3. In the last commit, replace `None.` under `## Notes` with what the next
+   reader needs: each departure from the plan (already corrected in the
+   spec) and what was left to a later ticket. An implementer sub-agent also
+   sets the ticket's `**Status:** done` in that commit: its branch reaches
+   `spec/<slug>` only through the merge, after the ticket's check passes.
+4. In this session, run the check (below). When it passes, commit the
+   ticket's `**Status:** done` on its own, then stop: a ticket marked done
+   before its check would read as checked if the session ended first.
 
 **Overflow.** When your context has been compacted, the ticket overflows.
 Start no new criterion; leave the branch at its last green commit, with
@@ -163,6 +176,9 @@ settled, one claim per line, each one a test could decide.
   one. A finding the re-check still raises is stop 3.
 - `stopped`: with a `spec` finding, stop for the user with each one (stop 1
   or 2). Over the working copy, put it right and ask the checker to go on.
+  Over what it could not run (the suite, a criterion's test, a failing test
+  at the base), stop for the user with its `Not verified:` line: the work is
+  blocked by something outside it (stop 4).
 
 Tell the user the checker's criteria lines, which name each criterion's test,
 its `preference` findings and its `Not verified` line.
@@ -204,8 +220,9 @@ session launches sub-agents.
      that branch. A branch checked out in one worktree cannot be checked out
      in another, so remove the old worktree first. One check and one merge
      cover a ticket and its remainders.
-   - `stopped`, or a checker's `spec` finding: launch nothing new, let the
-     running implementers finish, then stop for the user with the event.
+   - `stopped`, or a checker's `stopped` over a `spec` finding or over what
+     it could not run: launch nothing new, let the running implementers
+     finish, then stop for the user with the event.
 5. **Merge** from `spec/<slug>`:
    `git merge --no-ff spec/<slug>-<NN> -m "Merge ticket <NN>: <title>"`. On a
    conflict, `git merge --abort` and send the ticket back to its implementer

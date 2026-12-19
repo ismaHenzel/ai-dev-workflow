@@ -39,7 +39,9 @@ change in the commit that changes the code.
 ### 1. Check that the work is delivered
 
 Find `docs/specs/<slug>/spec.md` from the argument; if it is ambiguous, ask.
-Read the spec and every ticket beside it. Note the commit that holds them:
+If `git status --short` lists changes, name them and ask the user to commit
+or set them aside first: the consolidating commit holds only what this run
+writes. Read the spec and every ticket beside it. Note the commit that holds them:
 
 ```bash
 sha=$(git rev-parse --short HEAD)
@@ -58,6 +60,12 @@ If it is not, name each open ticket and each criterion with no commit, and
 ask: still in progress, or abandoned? In progress, stop: a consolidated spec
 cannot be built further. Abandoned, go on, writing no ADR and changing no
 architecture for what did not ship; the commit says why it was abandoned.
+
+The flow assumes the work reached this branch through merge commits. A
+squash merge, or a rebase that rewrote the messages, leaves the code here and
+no commit carrying the spec's trailers. If that is what the log shows, say
+so instead of asking, since neither answer fits, and let the user decide how
+to go on.
 
 Done when the work is delivered, or the user said it was abandoned.
 
@@ -246,8 +254,9 @@ asks for and present again.
 ### 9. Commit
 
 On the user's yes, write the glossary terms accepted, delete the folder with
-`git rm -r docs/specs/<slug>`, and commit everything in one commit on the
-current branch. The subject and body follow the project's convention; the
+`git rm -r docs/specs/<slug>`, and commit in one commit on the current
+branch what this run wrote and removed, each file added by its path, never
+with `git add -A`. The subject and body follow the project's convention; the
 body says where each part went and how to read the spec again, and the
 message ends in one block of trailers with no blank line inside it:
 

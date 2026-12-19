@@ -166,9 +166,21 @@ Measured on git 2.56.0 in a scratch repository, 2026-12-01:
 - `git branch spec/x/03` fails while `spec/x` exists ("cannot lock ref").
 - A branch checked out in one worktree cannot be checked out in another
   ("already used by worktree"); after `git worktree remove`, it can.
-- **`git show --cc <merge>` prints only what a merge resolved.** A merge
-  whose conflict was resolved by hand printed the resolved hunk; two clean
-  `--no-ff` merges printed nothing. `git log --reverse --format=%H
+- **`git show --cc <merge>` hides a conflict resolved by taking one side
+  whole; `git show --remerge-diff <merge>` shows it.** A merge whose
+  conflict was resolved by hand printed the resolved hunk; two clean
+  `--no-ff` merges printed nothing (2026-12-02). Corrected 2026-12-19, on
+  git 2.47.3 in a scratch repository: a conflict resolved with
+  `git checkout --theirs` printed only the header under `--cc`, exactly like
+  a clean merge. `--remerge-diff` (git 2.36 or later) printed the conflict
+  markers and the side kept, printed a file a `--no-commit` merge added
+  that neither side had, and printed nothing for a clean `--no-ff` merge.
+  `flow-check` uses it since.
+- **A worktree at the base, from inside another worktree.**
+  `git worktree add --detach "$(mktemp -d)" <base>` into the empty folder
+  `mktemp -d` made, then `git worktree remove --force` with an untracked
+  file inside, left `git worktree list` and `git status` as they were
+  (git 2.47.3, 2026-12-19). Run from a second worktree, it worked the same. `git log --reverse --format=%H
   --grep="^Spec: <slug>$"` found the first commit carrying that trailer, and
   its parent was the commit the work started from. Measured 2026-12-02 in a
   scratch repository, for `flow-check` and `flow-implement`.

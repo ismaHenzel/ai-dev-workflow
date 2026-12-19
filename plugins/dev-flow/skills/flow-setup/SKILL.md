@@ -81,7 +81,8 @@ orchestrated mode works on branches.
 Run `git rev-parse --show-toplevel`. Inside a repository, name it in one line;
 a project nested in another repository shows the outer one, and the user
 should see that. Outside one, offer `git init`. The first commit is the
-user's: what it holds is their call.
+user's: what it holds is their call. Say that `/flow-implement` asks for one
+before it starts, since a check's base is a commit.
 
 Done when the directory is in a repository, or the user declined.
 

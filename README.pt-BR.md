@@ -140,7 +140,8 @@ Em todos os modos:
 **5. Checagem** (automática, no fim do `flow-implement`). Um sub-agente que
 não escreveu o código roda o `flow-check`:
 
-- roda os testes, o lint e o type check do próprio projeto;
+- roda os testes, o lint e o type check do próprio projeto, e separa uma
+  falha que a mudança causou de uma que já existia na base;
 - confere cada critério contra o teste que o prova;
 - confere as decisões difíceis de reverter e o fora do escopo;
 - revisa o diff com a seção de review das skills de estilo.
@@ -171,6 +172,10 @@ entregue, o que ainda vale vai para os docs do projeto e a spec é apagada:
 
 Ele para uma vez e mostra tudo antes do commit. Entre uma consolidação e
 outra, o `flow-check` aponta uma arquitetura que uma mudança deixou falsa.
+
+O fluxo lê o que foi entregue nos trailers dos commits, então o trabalho
+precisa chegar à branch principal por merge commit: um merge com squash
+apaga os trailers, e os merges por ticket junto com eles.
 
 ## Estado
 

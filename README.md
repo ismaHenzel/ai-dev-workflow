@@ -136,7 +136,8 @@ In every mode:
 **5. Check** (automatic, at the end of `flow-implement`). A sub-agent that did
 not write the code runs `flow-check`:
 
-- runs the project's own tests, linter and type checker;
+- runs the project's own tests, linter and type checker, and tells a failure
+  the change caused from one already there at the base;
 - matches each criterion to the test that proves it;
 - checks the one-way doors and the out-of-scope list;
 - reviews the diff with the review section of the style skills.
@@ -164,6 +165,10 @@ holds moves into the project's docs and the spec is deleted:
 
 It stops once and shows all of it before committing. Between consolidations,
 `flow-check` flags an architecture a change made false.
+
+The flow reads what was delivered from the commits' trailers, so the work
+has to reach the main branch through merge commits: a squash merge drops
+them, and the per-ticket merges with them.
 
 ## Status
 

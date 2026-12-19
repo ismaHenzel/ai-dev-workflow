@@ -1162,8 +1162,115 @@ consolidated into the project's docs and then deleted, the knowledge carried
 into every task, a spec kept as small as the work, and tickets only for very
 large work.
 
+## 2026-12-19 — fixes from a review of the plugin
+
+An analysis of the whole plugin, pasted by the user, was read against the
+code. The user asked for the fixes the reviewing session agreed with; what it
+did not apply is listed at the end, with why.
+
+**A failure is judged against the base, never by the file it is in.** This
+reverses 2026-12-02's "a failure in a file the change does not touch is
+reported as outside it". A change to one module can break a test in a file it
+never touched, and since the verdict counts only findings, the check then
+passed over a red suite. For each test that fails at the tip, and each
+type-checker or linter error, the checker runs the same at the base in a
+worktree of its own, made with `git worktree add --detach` outside the working
+copy and removed before it hands back: the one exception to "change nothing".
+Passing at the base makes the failure a finding; failing there too is
+reported as `fails at the base too`, with no finding; not running there makes
+the verdict `stopped`. The cost falls only on a check that met a failure.
+Rejected: the implementer running the suite at its start and handing the
+result over, which is the author's account the check never takes as
+evidence; the whole suite at the base on every check.
+
+**What the verdict rests on and could not be run makes it `stopped`:** the
+suite, a criterion's test (`not run`, never `holds`), or a failing test at
+the base. On `url2kindle`'s consolidation run the permissions denied
+`uv run pytest` (Open, below); a checker in that state would have passed.
+`flow-implement` stops for the user with the checker's `Not verified:` line
+as stop 4, work blocked by something outside it, so there is no new stop and
+no new verdict. A type checker or linter that cannot run goes to
+`Not verified:` only. Rejected: a fourth verdict, `inconclusive`.
+
+**Merge resolutions are read with `git show --remerge-diff`, not `--cc`.**
+`--cc` prints nothing for a conflict resolved by taking one side whole,
+exactly as for a clean merge, so 2026-12-02's "measured" claim held only for a
+hunk resolved by hand (`harness-notes.md`, Git, corrected). `--remerge-diff`
+also shows an edit a merge added that neither side had. It needs git 2.36 or
+later.
+
+**In the one-ticket mode, `**Status:** done` is committed once the check
+passes.** Before, the ticket's last commit set it, ahead of the check: a
+session that ended after a failed check left a ticket reading `done`, which
+`/flow-consolidate` and the next ticket's session take as checked. An
+implementer sub-agent still sets it in its last commit, since its branch
+reaches `spec/<slug>` only through the merge after the check passes: the
+orchestrated frontier already read only checked tickets. The states stay
+`open`, `done` and `split` (2026-12-13). Rejected: the review's states
+`in_progress`, `implemented`, `checking` and `blocked`.
+
+**`flow-implement` and `flow-consolidate` look at the working copy before
+starting.** Uncommitted changes are named and the user is asked:
+`flow-implement` asks whether they belong to the work, since the checker
+stops on a working copy that is not clean; `flow-consolidate` asks for them
+to be committed or set aside, and its commit now adds each file by path where
+it used to commit "everything". A repository with no commit yet makes
+`flow-implement` ask for the first one, since the check's base is a commit;
+`flow-setup`, which leaves that commit to the user (2026-12-01), now says so.
+Each is a check before the run, like the draft status, not a stop.
+
+**The spec's Test seams are the confirmation `tdd` asks for.** `tdd`, which
+stays verbatim, says to confirm the seams with the user before any test.
+`flow-implement` now says not to ask again. In the conversation mode it uses
+the seams the conversation settled, or chooses them and names them in the line
+that says what it loads. The reason is the five stops (2026-11-24); an
+implementer sub-agent cannot ask anyway.
+
+**The flow assumes the work reaches the main branch through merge commits.**
+A squash merge drops the trailers and the per-ticket merges. Both READMEs say
+so, and `flow-consolidate` names a squash instead of asking whether work
+whose code is on the branch is in progress or abandoned. Not decided, and the
+user's call: how a squash workflow would be supported, whether by
+consolidating on the pull request's branch before the squash or by reading
+the trailers from the branch the work was built on.
+
+**Not applied from the review.**
+
+- Splitting `flow-implement` into reference files. It is about 2,450 words,
+  and the orchestrated mode has never run; a split waits for that run.
+- Vault notes by a logical path (`ia://…`) and a required kind of knowledge.
+  Both reverse 2026-12-01 without its reasons: the vault-relative path rests
+  on a sub-agent receiving `~/.claude/CLAUDE.md` (untested, Open), and a
+  required item would halt an orchestrated run over a renamed skill.
+- Scripts for the deterministic steps. That reverses 2026-12-02's "no gate is
+  a script of the flow's". The git one-liners already are deterministic;
+  what they lack is a test, which `claude plugin eval` cases could give
+  (topic 12, in `dev-standards`).
+- The review's layout with `skills/` at the root. It would put `docs/sources/`
+  inside the plugin, which `plugins/dev-flow/` already keeps out.
+- GitLab CI, an Antigravity manifest and a package registry. They depend on a
+  goal of distribution to teams that no topic has set.
+- `/flow-status` and a report for merge requests; `/flow-reflect`, which is
+  topic 8's own recommendation and waits for that topic.
+
+Found and not fixed: a spec that `/flow-spec` revises after its tickets were
+cut has no step that reconciles each ticket's `Delivers` with the criteria
+struck or added. Where mattpocock-skills 1.2.3 is still installed
+(`diario_antigo`), which `tdd` a bare name opens is still untried
+(`harness-notes.md`).
+
+**Chosen while writing, not discussed; the user may reverse any.** The
+worktree in a folder `mktemp -d` makes, set up as the project sets up a
+checkout. The labels `fails at the base too` and `not run` in the report.
+`flow-tickets`' status line saying where `done` lands. In the conversation
+mode, seams chosen without asking. `dev-flow` goes to 0.6.0.
+
 ## Open
 
+- `flow-check`'s comparison with the base has run only as git commands in a
+  scratch repository (2026-12-19). Untested: whether a project's suite can be
+  set up in a fresh worktree (a virtual environment, `node_modules`), and
+  what that costs a check.
 - Of the spec workflow's own skills, `flow-spec`, `flow-tickets`,
   `flow-implement`, `flow-setup` and `flow-check` are written (2026-11-24 to
   2026-12-02) and none has run; `flow-consolidate` is written (2026-12-13)

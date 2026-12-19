@@ -97,9 +97,10 @@ fresh context window.
   numbers.
 - **Headings stay in English;** prose follows the project's language.
 
-**Status** is `open` when written. `/flow-implement` sets `done`, or
-`split → <NN>b` when the ticket overflows and a remainder takes its open
-criteria.
+**Status** is `open` when written. `/flow-implement` sets `done`, reaching
+the branch the next ticket starts from only once the ticket's check has
+passed, or `split → <NN>b` when the ticket overflows and a remainder takes
+its open criteria.
 
 ## Template
 

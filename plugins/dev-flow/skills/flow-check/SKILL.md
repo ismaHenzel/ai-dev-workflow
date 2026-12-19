@@ -14,9 +14,10 @@ knowledge to load. Without a brief, ask the user for the spec and the range;
 if you wrote the work in this conversation, do not check it, and say that a
 fresh sub-agent must.
 
-Change nothing: no edit, no commit, no branch switch. Launch no sub-agent.
-Run every command in the working copy the brief names, with `base` and `tip`
-set from it.
+Change nothing in the working copy: no edit, no commit, no branch switch.
+The one exception is step 3's worktree at the base, made outside it and
+removed before you hand back. Launch no sub-agent. Run every command in the
+working copy the brief names, with `base` and `tip` set from it.
 
 ## What binds
 
@@ -71,9 +72,31 @@ Find the project's own commands: its CI configuration, its manifest
 (`pyproject.toml`, `package.json`, a `Makefile`), its `CLAUDE.md` or
 `AGENTS.md`, the spec's Test seams. At the tip, run the full test suite, the
 type checker and the linter, as the project runs them. A command the project
-lacks is reported as `none`, never invented. A failure in a file the range
-does not touch is reported in `Tooling:` as outside the change; a failure
-inside it is a finding, labelled by what it shows.
+lacks is reported as `none`, never invented. A command it has that you
+cannot run (refused, a tool missing, an environment the suite needs) is
+`not run` in `Tooling:` and named in `Not verified:`; with the test suite
+among them, the verdict is `stopped`.
+
+A failure is judged against the base, never by the file it is in: a change
+to one module can break a test in a file it never touched. For each test
+that fails at the tip, and each type-checker or linter error, run the same
+at the base, in a worktree of your own outside the working copy, set up as
+the project sets up a checkout:
+
+```bash
+wt=$(mktemp -d)
+git worktree add --detach "$wt" "$base"
+# in "$wt": set it up, then run what failed at the tip
+git worktree remove --force "$wt"
+```
+
+- **Passes at the base:** the change broke it. A finding, labelled by what
+  it shows; a test it broke is `bug`.
+- **Fails at the base too:** it was failing before. `fails at the base too`
+  in `Tooling:`, not a finding.
+- **Cannot run at the base:** its origin is unknown, so it is not judged
+  outside the change: name it in `Not verified:`, and the verdict is
+  `stopped`.
 
 ### 4. Criteria
 
@@ -91,7 +114,8 @@ Each criterion in scope appears once; a struck-through one, never. For each:
   criterion no commit names is still looked for. With no test it is
   `untested`; with the behaviour missing, `bug`.
 - **Run that test alone,** and read in the output that it ran and passed: a
-  selector that matches nothing must not pass for one that did.
+  selector that matches nothing must not pass for one that did. A test you
+  cannot run is `not run`, never `holds`.
 - **Judge whether it would fail if the claim were false.** It asserts the
   value the criterion fixes, on every case the criterion names (each example
   of a rule, the strong case included), through the seam the spec agreed.
@@ -133,12 +157,15 @@ check. Read only what none of them saw. A merge's resolution:
 
 ```bash
 for m in $(git log --merges --format=%h "$base..$tip"); do
-  git show --cc --format='== %h %s' "$m"
+  git show --remerge-diff --format='== %h %s' "$m"
 done
 ```
 
-prints, under each merge's header, the lines a conflicted merge resolved; a
-clean merge's header stands alone.
+prints, under each merge's header, each conflict as git left it and what the
+merge kept, a side taken whole included, and any edit the merge added that
+neither side had; a clean merge's header stands alone. It needs git 2.36 or
+later. Never use `--cc` here: it prints nothing for a conflict resolved by
+taking one side whole, the same as for a clean merge.
 Then read the whole diff for what one ticket could not see: the same logic
 written in two tickets, two modules answering the same question, a later
 ticket undoing an earlier one's criterion.
@@ -173,9 +200,9 @@ Hand back exactly this block:
 Verdict: pass | fail | stopped
 Scope: ticket <NN> | whole | conversation
 Checked: <base>...<tip> at <sha>, in <working copy>
-Tooling: <command>: pass | fail, ... | none found
+Tooling: <command>: pass | fail | fails at the base too: <what> | not run, ... | none found
 Criteria:
-- <n>: <test> (<sha>) — holds | does not hold: <why> | in the suite | no test | no commit
+- <n>: <test> (<sha>) — holds | does not hold: <why> | in the suite | not run: <why> | no test | no commit
 Doors: <D1>: held | departed: <how>, ... | none touched
 Out of scope: respected | <row>: built, ...
 Findings:
@@ -185,8 +212,10 @@ Not verified: <what you could not run or reach> | none
 ```
 
 - **Verdict:** `pass` when no finding but `preference`; `fail` with any
-  `bug`, `risk`, `untested` or `standard`; `stopped` with any `spec`, or when
-  the working copy was not the tip, clean.
+  `bug`, `risk`, `untested` or `standard`; `stopped` with any `spec`, when
+  the working copy was not the tip, clean, or when what the verdict rests on
+  could not be run: the test suite, a criterion's test, or a test failing at
+  the tip, at the base.
 - **Criteria:** `in the suite` in the `whole` scope with tickets, where the
   test is found but not judged again. In the `conversation` scope, one line
   per `Intent` claim, numbered as the brief gives them.
