@@ -110,6 +110,8 @@ something to write in it.
 - `docs/architecture.md`: the shape that holds today; a long section may
   sit in `docs/architecture/`. A change that makes it false corrects it in
   the same commit.
+- `docs/assumptions.md`: what the code does because nobody was asked. Read it
+  before asking the user why, or changing it.
 - `docs/roadmap.md`: work decided and not yet specced, in order.
 - `docs/specs/<slug>/`: specs not yet consolidated, and their tickets. A
   consolidated spec is in git: `git log --grep="^Spec: <slug>$"`.

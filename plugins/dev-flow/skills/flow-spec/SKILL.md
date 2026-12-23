@@ -25,12 +25,14 @@ Everything already in the conversation is read again on every turn of the
 planning. So:
 
 - The argument names a brief (`docs/specs/<slug>/brief.md`): read it. It is
-  the conversation, and what it lists as decided the user decided.
+  the conversation: what it lists as decided the user decided, and what it
+  lists as assumed they did not.
 - The conversation holds little beyond the request: go on.
-- The conversation holds a grill, an exploration or other work: write the
-  brief from the template below, tell the user its path, suggest `/clear` and
-  then `/flow-spec <slug>`, and stop. If the user prefers to go on here, go
-  on; the brief then serves a compaction.
+- The conversation holds an interview, an exploration or other work: write
+  the brief as [brief.md](brief.md) says, unless the interview already did,
+  tell the user its path, suggest `/clear` and then `/flow-spec <slug>`, and
+  stop. If the user prefers to go on here, go on; the brief then serves a
+  compaction.
 
 Done when the session holds the request and what was settled, and little
 else.
@@ -39,8 +41,8 @@ else.
 
 Read the code the change crosses, and, where they exist, the project's
 `GLOSSARY.md`, `docs/flow.md`, the ADRs in `docs/adr/` whose titles touch the
-change, `docs/architecture.md` (with the section files the change reaches)
-and `docs/roadmap.md`. Write in the project's vocabulary and conform to its
+change, `docs/architecture.md` (with the section files the change reaches),
+`docs/assumptions.md` and `docs/roadmap.md`. Write in the project's vocabulary and conform to its
 ADRs. When the work is a row of the roadmap, take that row's slug for the
 spec.
 
@@ -59,8 +61,11 @@ Send the user one message holding three things:
   `docs/flow.md`, say in one line that `/flow-setup` writes one, so the next
   spec starts from it; when your CLAUDE.md names no vault, say that it adds
   one.
-- **Open decisions:** each decision that is the user's and that the
-  conversation left open, with your recommendation.
+- **Open decisions:** at most three, with your recommendation: those that are
+  the user's, that nothing settled yet, and where a wrong guess would make
+  them reject the result or redo work. Any other you decide, as an assumption
+  marked `n`. Do not ask again what a brief lists under `Assumed`, unless the
+  code contradicts it.
 
 Done when the user has confirmed the seams and the list and answered every
 decision. "You pick" is an answer: it becomes an assumption confirmed `y`,
@@ -108,14 +113,16 @@ Done when every finding sits in one of the three.
 ### 7. Present and stop
 
 Tell the user, in this order: the spec's path; each finding and what you did
-with it; the open questions; the one-way doors; anything that changes stored
+with it; the open questions; the assumptions marked `n` they would most likely
+want otherwise, one line each; the one-way doors; anything that changes stored
 data or a contract someone consumes; each knowledge item marked
 `(not found)`; each row this spec would add to `docs/flow.md`, when it
 exists: an item the user accepted that other work here would use too, or one
-they turned down for the whole project. If the spec has more than about ten
-criteria, or groups of criteria that share no module, suggest
-`/flow-tickets`: a session that builds a long spec whole re-reads all of it
-to the end. Then stop: this is the user's one stop before
+they turned down for the whole project. Say which command comes next:
+`/flow-implement`, unless the work will not fit one session (some 2,500 lines
+with its tests) or has parts to build at the same time; then `/flow-tickets`.
+The number of criteria does not decide it: fifty small ones may be one
+session's work. Then stop: this is the user's one stop before
 `/flow-implement`.
 
 Apply the changes the user asks for and present again. The review runs once
@@ -139,6 +146,12 @@ needs this conversation.
 
 - **Every section is present.** `None — <why>` is a complete answer, so a small
   spec stays small and an omission shows.
+- **Short enough to be read whole.** The user, the reviewer, each implementer
+  and the checker all read it: aim for twenty criteria and 2,000 words, and
+  past that say what makes this one longer. An edge case is an example under
+  its rule, not a criterion. What only a programmer would notice (an exit code
+  nobody fixed, the order of a list, the wording of a message) is the
+  implementer's, unless someone consumes it.
 - **Three sections bind, three are the plan.** Criteria, One-way doors and Out
   of scope bind: Implement stops when one is wrong, and Check verifies them.
   Shape, Interface and Test seams are the plan: Implement may depart from them,
@@ -181,7 +194,9 @@ criterion, a limit an out-of-scope row, behaviour of an external system you
 could not verify an assumption marked `n`.
 
 **Assumptions** are choices you made without asking and facts you could not
-verify. `y` means the user said so in the conversation.
+verify. `y` means the user said so in the conversation. Every row under a
+brief's `Assumed` comes in, marked `n`: the brief is deleted, and this table is
+then the only record that nobody chose it.
 
 **Shape** is the path, one line per hop, through modules marked `(exists)` or
 `(new)`; where a new module goes is the implementer's call. Add a mermaid
@@ -190,34 +205,6 @@ diagram when the path branches or fans out, or when stored data changes.
 **Knowledge** holds the `implement` and `check` items the user confirmed, in
 the format of [knowledge.md](knowledge.md). What only the planning read is
 not in it.
-
-## Brief
-
-Under a page: what was settled, not how the conversation got there. `Decided`
-and `Rejected` hold only what the user said or accepted, since the spec
-writes those as confirmed. It is never committed.
-
-```markdown
-# Brief: <title>
-
-**Request:** "<the user's own words>"
-
-## Decided
-
-- <decision> — <the reason, when one was given>
-
-## Rejected
-
-- <approach> — <why the user rejected it>
-
-## Open
-
-- <decision still the user's> — <your recommendation>
-
-## Facts
-
-- <what the code or a tool showed> — `<file, or command that shows it>`
-```
 
 ## Template
 

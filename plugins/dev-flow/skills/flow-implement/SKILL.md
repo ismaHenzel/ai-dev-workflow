@@ -1,7 +1,7 @@
 ---
 name: flow-implement
 description: Build a piece of work test-first, commit it, and have a checker sub-agent check it once, at the end - what the conversation settled, a spec at docs/specs/<slug>/spec.md, one of its tickets, or all of its tickets through implementer sub-agents.
-argument-hint: "[spec path or slug] [ticket number]"
+argument-hint: "[slug, or path of a spec] [ticket number]"
 disable-model-invocation: true
 ---
 
@@ -14,7 +14,7 @@ read. Read no other: what you load is re-read on every later turn.
 
 | Argument | Mode | Read |
 |---|---|---|
-| None, and no spec in the conversation | **Conversation:** the change the conversation settled | [building.md](building.md) |
+| None, and no spec in the conversation; or a slug whose folder holds only a `brief.md` | **Conversation:** the change the conversation, or the brief, settled | [building.md](building.md) |
 | A spec whose folder holds no ticket | **Spec:** every criterion, in this session | [building.md](building.md) |
 | A spec and a ticket (`<slug> <NN>`, or the ticket's path) | **One ticket:** that ticket, in this session, then stop | [building.md](building.md) |
 | A spec whose folder holds tickets | **Orchestrated:** every ticket, each by an implementer sub-agent | [orchestrated.md](orchestrated.md) |
@@ -29,7 +29,7 @@ check.
   `/flow-setup`: every unit ends in a commit. If the repository has no
   commit yet (`git rev-parse --verify -q HEAD` prints nothing), ask the user
   to make the first one: the check's base is a commit.
-- If `git status --short` lists changes, name them and ask whether they
+- If `git status --short` lists changes other than this work's `brief.md`, name them and ask whether they
   belong to this work, before starting: each must end in a commit or be set
   aside, since the checker stops on a working copy with uncommitted changes.
 - If the spec's `**Status:**` is still `draft`, ask before running it.
@@ -98,16 +98,24 @@ first=$(git log --reverse --format=%H --grep="^Spec: $slug\$" | head -1)
 git rev-parse "$first^"
 ```
 
-In the conversation mode, write in the brief's `Intent` what the conversation
-settled, one claim per line, each one a test could decide.
+In the conversation mode, write in the checker's `Intent` what the conversation
+settled, one claim per line, each one a test could decide; with a brief, its
+`Decided` rows. What was assumed is in `docs/assumptions.md` by then, and the
+checker reads it as it reads any document the code must match.
 
 **When it hands back,** check its loads (below), then act on its verdict:
 
 - `pass`: record it (below).
 - `fail`: fix every finding but `preference` in one pass, in commits like the
-  rest, and run the gate; the orchestrated mode says who fixes. Then ask the
-  same checker, with SendMessage, to re-check from the tip it checked to the
-  new one. A finding the re-check still raises stops for the user.
+  rest, and run the gate; the orchestrated mode says who fixes. When every fix
+  only added a test or corrected a document, the gate is the second look.
+  Otherwise launch a fresh checker, once, with the fix-check brief below: the
+  first one's cache has expired by then, and waking it costs more than the
+  whole second look.
+- **There is no third look.** What the second one still finds: fix it, run the
+  gate, and name it in the report as fixed and not checked again. Stop for the
+  user only over a criterion that does not hold after two fixes, or data that
+  would be lost.
 - `stopped` with a `spec` finding: stop for the user with each one. Once the
   user has decided and the spec says so, the other findings are fixed as on
   `fail`.
@@ -122,6 +130,9 @@ a later session knows by its absence that the check is still due:
 ```markdown
 **Checked:** pass at <sha>, YYYY-MM-DD
 ```
+
+When fixes came after the last look, the SHA is the one it read, and the line
+ends with `; later fixes: gate only`.
 
 Tell the user the checker's `Tickets:` and criteria lines, which name each
 criterion's test, its `preference` findings and its `Not verified:` line.
@@ -176,6 +187,27 @@ Tip: <ref>
 Working copy: <absolute path>
 Failed before the work: <what the gate showed at the start> | nothing
 Intent: <conversation scope: what the conversation settled, one claim per line> | none
+
+Hand back the report block that `flow-check` ends with.
+```
+
+### Fix-check brief
+
+It loads nothing but `flow-check`.
+
+```text
+You are checking fixes you did not write, to work another checker has read.
+
+Call the Skill tool with `flow-check` and follow its `fixes` scope. Launch no
+sub-agent, and change no file.
+
+Scope: fixes
+Spec: <spec path> | none
+Base: <the tip the first check read>
+Tip: <ref>
+Working copy: <absolute path>
+Failed before the work: <as in the first brief>
+Findings: <the first check's, but preference, as it wrote them>
 
 Hand back the report block that `flow-check` ends with.
 ```

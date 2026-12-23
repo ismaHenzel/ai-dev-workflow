@@ -263,6 +263,25 @@ write US$ 5 for five minutes and US$ 8 for one hour):
 - `python-style` and `design-patterns` together added 7.2k tokens to the
   context.
 
+- **`total_cost_usd` and `modelUsage` in `claude -p --output-format json` add
+  up over a session's resumes;** `usage` is the one call's. Pricing the
+  transcripts by the table above gives the same total (2026-12-23).
+- **Starting an implementer costs about 50k tokens** of cache writes, spec,
+  ticket and skills included, before it writes anything (2026-12-23).
+
+**Running it without a window** (`claude -p`, 2026-12-23):
+
+- It waits 10 minutes for background sub-agents after the last turn and then
+  stops them; `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` waits as long as they
+  take. A whole check takes longer than that.
+- A session's background commands are killed when the machine runs short of
+  memory while the session is idle. `systemd-run --user --scope -p
+  MemoryMax=3G -p MemorySwapMax=0 <command>` keeps a runaway child inside its
+  own limit.
+- A skill with `disable-model-invocation` runs when the prompt is its command
+  (`claude -p "/dev-flow:flow-implement <slug>"`), and `--resume <id>` goes on
+  after a stop.
+
 Not established: whether the model sees its own context usage while it works;
 what a sub-agent does when its context runs out (compaction or failure;
 `decisions.md`, Open). The main session, after a compaction, continues from a

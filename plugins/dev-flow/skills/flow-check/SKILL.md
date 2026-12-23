@@ -32,7 +32,8 @@ are no doors or out-of-scope rows.
 ## Scope
 
 A spec has tickets when its folder holds `<NN>-<slug>.md` files beside it.
-One check covers one spec.
+One check covers one spec. The `fixes` scope is another job, described at the
+end.
 
 | Step | `whole` | `ticket <NN>` | `conversation` |
 |---|---|---|---|
@@ -114,6 +115,14 @@ git worktree remove --force "$wt"
 - **Cannot run at the base:** its origin is unknown, so it is not judged
   outside the change: name it in `Not verified:`, and the verdict is
   `stopped`.
+
+**Probes keep bounds.** Read first; a probe of your own (a script, a hostile
+input, a line broken on purpose to see a test fail) settles a doubt you can
+name. Give each a time limit (`timeout 60 <command>`) and, where the runtime
+allows, a memory limit (`ulimit -v` in the same shell), a handful of cases, and
+a few processes at a time: broken code loops, and a mutant that eats the
+memory takes down the machine the user is working on. Before the report, stop
+every process you started and remove every folder and worktree you made.
 
 ### 4. Criteria
 
@@ -213,6 +222,14 @@ loaded style skill's review section says what each means in its language,
 and without one these lines are all there is. A departure from a standard is
 never `bug`.
 
+**Every label but `preference` and `spec` costs a round of fixes, so it has to
+be worth one.** For a `bug`, a `risk` or an `untested`, name who would meet it
+and how: someone using this as it is meant to be used, or anyone at all when it
+loses, corrupts or exposes data. What takes an input nobody here produces, and
+ends in an error or a wrong message, is a `preference`, with the input that
+shows it: the user reads those and decides. A criterion that does not hold is
+never a `preference`.
+
 - `bug`: the code does other than the spec or the intent says: a criterion
   not met, a door not in its literal shape, an out-of-scope row built, a
   wrong result on a path you traced.
@@ -234,7 +251,7 @@ Hand back exactly this block:
 
 ```text
 Verdict: pass | fail | stopped
-Scope: whole | ticket <NN> | conversation
+Scope: whole | ticket <NN> | conversation | fixes
 Checked: <base>...<tip> at <sha>, in <working copy>
 Tooling: <command>: pass | fail | fails at the base too: <what> | not run, ... | none found
 Criteria:
@@ -256,14 +273,25 @@ Not verified: <what you could not run or reach> | none
 - **Criteria:** every criterion in scope has its line, so the user can see
   that none was skipped. `in the suite` only for a ticket already checked,
   whose test is found but not judged again. In the `conversation` scope, one line
-  per `Intent` claim, numbered as the brief gives them.
+  that counts the `Intent` claims that hold, and one line for each that does
+  not, or has no test, in its own words.
 - **Findings:** all of them, in one report, since they are fixed in one pass
   by someone who has only this text: `spec` first, then pass 1, then pass 2;
   `none` when there are none. Each `bug` says how it was confirmed: traced, or run.
 
-## Re-check
+## The `fixes` scope
 
-When the session sends you fix commits, check only those commits, from the
-tip you checked to the new one, against your findings; run the tooling again;
-hand back the same block, without each finding the fix closed and with each
-one it opened.
+Another checker read the work, and what it found was fixed. The brief gives
+its findings, the tip it read as `base`, and the new tip. Load no knowledge,
+and read only what the fixes touch:
+
+- **Each finding:** closed when the fix does what the finding asked and a test
+  would now catch it; otherwise it stays, in its own words, with what is
+  missing.
+- **The fixes themselves:** their diff, and the callers of what it changed.
+  Something they broke is a finding of its own.
+- **Tooling,** as in step 3.
+
+Hand back the same block, with one line per finding under `Criteria:`
+(`finding <n>: closed (<sha>) | open: <why>`), and `not in this scope` for
+`Tickets:`, `Doors:` and `Out of scope:`.

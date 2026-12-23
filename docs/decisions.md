@@ -1381,6 +1381,77 @@ cache path written with `*` for the version. After a `spec` finding is
 decided, the other findings fixed as on `fail`. A spec written before roles
 still runs. `dev-flow` goes to 0.7.0.
 
+## 2026-12-23 — the grill asks less, and the flow measured (topic 17, closed)
+
+The user asked for an interview whose questions are more pertinent, that from
+the second round on asks only extremely pertinent ones unless told to go
+deeper, and that leaves what the model assumed written in the docs; and for
+the plugin to be measured against no plugin on a medium program, with a
+simulated user, and corrected by what the numbers showed. The user delegated
+the decisions for the night. The method, the numbers and their limits are in
+`docs/benchmark.md`; those below are from it unless another source is named.
+
+**`grilling` is rewritten as `flow-grilling`.** This reverses 2026-12-01's
+"`grilling` stays unchanged" and 2026-12-13's "rewriting the four was
+declined", for this one; an edited copy is renamed, by the 2026-12-01 rule. A
+question has to be the user's to decide, to fork the result, and to be one the
+model could well get wrong; each states what would be built otherwise. At most
+seven in round 1 and three after it, where the bar rises to "a wrong guess
+would make the user reject the result"; `deep` lifts all of it. The old one
+asked 27 questions in each of two runs, the new one 6 to 8 in four.
+
+**What is not asked is shown and written down.** Each round lists the
+assumptions the user could want otherwise, for them to overrule by number. In
+the runs that surfaced most of the rules the old grill had asked about. The
+first version missed one twice in four (everyone pays an equal share): it was
+a premise of the request, so nothing pointed at it. The skill now has the
+model look for premises, and both interviews run since named it.
+
+**An assumption has a home for as long as nobody has chosen it:**
+`docs/assumptions.md`, written by `/flow-implement` for work without a spec and
+by `/flow-consolidate` from a spec's table. An ADR did not fit: it records a
+decision, and this is the absence of one. The brief is written by the
+interview itself, in a format shared by the skills that read it
+(`flow-spec/brief.md`).
+
+**A brief is enough for one session's work.** The interview ends by suggesting
+`/flow-implement`, and `/flow-spec` only when the work does not fit one
+session, changes stored data or a contract others use, or needs the approval
+of someone who was not there. Through the full flow, the same request cost
+US$ 5.06 and 19 minutes before any code: a spec of 51 criteria and 5,400
+words, and ten tickets, for a program one session built in 19 turns. A spec
+now aims for twenty criteria and 2,000 words.
+
+**As few tickets as the work allows.** This reverses 2026-12-22's cut at each
+verification point, whose reason (one implementer re-reading 200k tokens on
+every turn) came from a ticket of 82 turns. The implementers measured since
+took 8 to 19 turns; the smallest cost US$ 0.40, most of it reading what it
+needed to start, while re-reading the context through the whole build of the
+program cost US$ 0.33. A ticket is now as much as one session builds, some
+2,500 lines with tests; the verification point says where to cut, not when.
+"More than ten criteria suggests tickets" goes for the same reason.
+
+**The check stops.** One checker went four rounds over a quoted statement
+field that spans two lines, each fix opening the next finding, and cost more
+than the build. Its first pass was worth it: an open quote that silently hid
+later lines was in all three programs reviewed that had had no check. So: a finding has to
+be one that somebody would meet, or that loses data; the fixes are read once,
+and never a third time; fixes that only add tests are left to the gate; a
+question that comes up late becomes an assumption instead of a stop.
+
+**The fixes go to a fresh checker, with a scope of its own.** This reverses
+2026-12-22's "the re-check stays with the same checker". On `url2kindle`,
+waking it after its cache had expired cost US$ 1.18 of a second look of
+US$ 1.62.
+
+**The checker's probes have bounds.** One wrote its own mutation run; mutants
+that looped ate the machine's memory, and three background sessions were
+killed. On `url2kindle` a probe of hostile inputs was what found a crash on a
+damaged image, so probes stay, with a time limit, a memory limit and few cases.
+
+**A new program ends with a README.** The program built through the flow was
+the only one without it.
+
 ## Open
 
 - 0.7.0 has run only on toy projects (2026-12-22, `claude -p` with Sonnet, in

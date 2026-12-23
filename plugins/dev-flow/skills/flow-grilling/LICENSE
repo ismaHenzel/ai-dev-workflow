@@ -1,6 +1,9 @@
-This skill is a verbatim copy of `grilling` from mattpocock-skills 1.3.1
+This skill is derived from `grilling` in mattpocock-skills 1.3.1
 (github.com/mattpocock/skills, commit 49dd158d1076134a641b33efb035946536778336),
-unchanged. The original's licence follows, unchanged.
+renamed and rewritten: a bar each question has to pass, limits per round, a
+record of what was assumed, and the brief at the end (ai-dev-workflow,
+2026-12-23). The rounds, the recommended answer and the layout of a question
+are the original's. The original's licence follows, unchanged.
 
 MIT License
 

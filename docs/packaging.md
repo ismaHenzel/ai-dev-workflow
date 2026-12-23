@@ -13,10 +13,12 @@ ai-dev-workflow/
     └── skills/
         ├── flow-spec/ …                # flow-spec, flow-tickets, flow-implement: derived from mattpocock-skills (MIT), each with its LICENSE
         │                               #   flow-spec/knowledge.md is also read by flow-setup, by its relative path
+        │                               #   flow-spec/brief.md is also read by flow-grilling, flow-implement and flow-consolidate
         │                               #   flow-implement/building.md and orchestrated.md: each read only by who needs it
         ├── flow-check/, flow-consolidate/, flow-setup/   # written here; no LICENSE
         ├── flow-grill/, flow-grill-docs/                 # mattpocock's grill-me and grill-with-docs, renamed; with their LICENSE
-        └── grilling/ …                 # four verbatim copies of mattpocock-skills, each with its LICENSE
+        ├── flow-grilling/               # derived from mattpocock's grilling; with its LICENSE
+        └── tdd/ …                      # three verbatim copies of mattpocock-skills, each with its LICENSE
 ```
 
 ## What the plugin holds
@@ -28,7 +30,8 @@ derived from mattpocock's `to-spec`, `to-tickets` or `implement` and edited
 `flow-setup`, which prepares a machine and a project for the others. Beside
 them, mattpocock's `grill-me` and `grill-with-docs` renamed `flow-grill` and
 `flow-grill-docs` (2026-12-13; `flow-grill-docs` is edited to write no ADR),
-and verbatim copies of the mattpocock skills they use: `grilling`,
+`flow-grilling`, the interview both run, rewritten from his `grilling`
+(2026-12-23); and verbatim copies of the mattpocock skills they use:
 `domain-modeling`, `tdd`, `codebase-design` (2026-11-25). Each copy keeps the
 MIT notice in a `LICENSE` beside its `SKILL.md`, headed by the version and
 commit it came from and whether it is verbatim, renamed or edited.

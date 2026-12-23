@@ -18,9 +18,11 @@ inspiration** (MIT). They gave the flow its shape (grill the idea, write a
 spec, cut it into tickets, build test-first), and some skills here are plain
 copies of his:
 
-- `grilling`, `domain-modeling`, `tdd` and `codebase-design`: verbatim copies;
+- `domain-modeling`, `tdd` and `codebase-design`: verbatim copies;
 - `flow-grill` and `flow-grill-docs`: his `grill-me` and `grill-with-docs`,
   renamed (`flow-grill-docs` is also told to write no ADR);
+- `flow-grilling`: his `grilling`, rewritten to ask less and to write down
+  what it assumes;
 - `flow-spec`, `flow-tickets` and `flow-implement`: derived from his
   `to-spec`, `to-tickets`, `implement` and `implement-spec`, and edited.
 
@@ -100,8 +102,12 @@ servers and docs its work usually needs. Shows each change and asks before
 writing.
 
 **1. Conversation.** Describe what you want. Optionally `/flow-grill` or
-`/flow-grill-docs` to be questioned until the idea is settled; the second also
-records the project's glossary as terms are settled.
+`/flow-grill-docs` to be questioned; the second also records the project's
+glossary. Up to seven questions in the first round, then only those where a
+wrong guess would make you reject the result; add `deep` to be asked every
+open decision. Everything assumed instead of asked is shown for you to
+overrule and written to `docs/specs/<slug>/brief.md`. A small change can go
+straight from there to `/flow-implement <slug>`.
 
 **2. `/flow-spec`**
 
@@ -159,8 +165,8 @@ it:
 - checks the one-way doors and the out-of-scope list;
 - reviews the diff with the review section of the style skills.
 
-On a fail, everything found is fixed in one pass and the same checker
-re-checks. The user gets the criterion → test table at the end, and the spec
+On a fail, everything found is fixed in one pass and a fresh checker reads
+only the fixes. The user gets the criterion → test table at the end, and the spec
 records the pass.
 
 On a pass, it suggests `/flow-consolidate` for when you accept the work.
@@ -174,6 +180,7 @@ holds moves into the project's docs and the spec is deleted:
 - `docs/architecture.md` is updated to the shape that holds today, or written
   whole from the code the first time; a section that grows too long moves to
   `docs/architecture/<section>.md`, if you accept;
+- what the code does because nobody was asked goes to `docs/assumptions.md`;
 - what the spec left for later goes to `docs/roadmap.md`;
 - new domain terms go to `GLOSSARY.md`, and new commands to `CLAUDE.md`, only
   those you accept;

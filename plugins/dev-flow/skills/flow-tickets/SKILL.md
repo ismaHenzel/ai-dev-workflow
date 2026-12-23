@@ -26,22 +26,20 @@ Done when you can say, for every criterion, which modules it passes through.
 
 ### 2. Draft the tickets
 
-- **A ticket ends at a verification point:** the smallest group of criteria
-  whose tests, together, close one behaviour end to end, through every layer
-  it crosses. Neither tokens nor effort draw the line; they measure the
-  model, not the work.
-- **Cut at each verification point.** An implementer reads its whole context
-  again on every turn, so one long ticket costs more than two short ones that
-  each read the same module once. No review runs between tickets, so a cut
-  adds no review either.
-- **Join two groups only when** neither can be verified without the other, or
-  when both are a few lines in the same functions. Starting an implementer
-  has a fixed cost, so a ticket of one trivial criterion joins its neighbour.
-- **Look again at a ticket** that delivers more than about six criteria, or
-  that both moves code and changes what it does: it usually holds a cut, the
-  move first. Leave it whole when no point inside it can be verified. One
-  that still turns out too large is split while it runs, by
-  `/flow-implement`.
+- **As few tickets as the work allows.** Each implementer starts by reading
+  the spec, its ticket, its skills and the code, some 50,000 tokens, before
+  writing a line; a session that already holds the code writes the next
+  criterion for little. So a ticket is as much as one session builds without
+  its context being compacted: some 2,500 lines, tests included.
+- **One ticket's worth of work needs no ticket.** Say so, suggest
+  `/flow-implement <slug>`, and stop.
+- **Cut for one of three reasons:** the work does not fit one session; two
+  parts can be built at the same time; or code has to move before what it does
+  changes, the move first.
+- **Cut at a verification point:** where a group of criteria closes one
+  behaviour end to end, through every layer it crosses, so that its tests can
+  pass on their own. A ticket that turns out too large is split while it runs,
+  by `/flow-implement`.
 - **Every criterion lands in exactly one ticket;** a struck-through one in
   none.
 - **Prefactoring goes first, inside the ticket that needs it.** It stands as a

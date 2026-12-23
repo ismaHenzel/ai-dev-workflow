@@ -1,7 +1,8 @@
 This skill is a copy of `grill-with-docs` from mattpocock-skills 1.3.1
 (github.com/mattpocock/skills, commit 49dd158d1076134a641b33efb035946536778336),
 edited: renamed `flow-grill-docs`, its description no longer promises ADRs,
-and a paragraph says the interview writes none (dev-standards, 2026-12-13).
+a paragraph says the interview writes none (dev-standards, 2026-12-13), and it
+calls `flow-grilling` instead of `grilling` (ai-dev-workflow, 2026-12-23).
 The original's licence follows, unchanged.
 
 MIT License

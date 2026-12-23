@@ -18,9 +18,11 @@ principal inspiração** (MIT). Elas deram a forma do fluxo (interrogar a ideia,
 escrever uma spec, cortar em tickets, construir test-first), e algumas skills
 daqui são cópias diretas das dele:
 
-- `grilling`, `domain-modeling`, `tdd` e `codebase-design`: cópias literais;
+- `domain-modeling`, `tdd` e `codebase-design`: cópias literais;
 - `flow-grill` e `flow-grill-docs`: o `grill-me` e o `grill-with-docs` dele,
   renomeados (o `flow-grill-docs` também foi instruído a não escrever ADR);
+- `flow-grilling`: o `grilling` dele, reescrito para perguntar menos e anotar
+  o que supõe;
 - `flow-spec`, `flow-tickets` e `flow-implement`: derivadas do `to-spec`,
   `to-tickets`, `implement` e `implement-spec` dele, e editadas.
 
@@ -101,8 +103,12 @@ docs instalados o trabalho dele costuma usar. Mostra cada mudança e pergunta
 antes de escrever.
 
 **1. Conversa.** Você descreve o que quer. Opcionalmente usa o `/flow-grill` ou
-o `/flow-grill-docs` para ser questionado até a ideia fechar; o segundo também
-registra no glossário do projeto os termos que forem fechados.
+o `/flow-grill-docs` para ser questionado; o segundo também registra o
+glossário do projeto. São até sete perguntas na primeira rodada e, depois, só
+as que fariam você rejeitar o resultado se o palpite saísse errado; com `deep`,
+ele pergunta toda decisão em aberto. Tudo o que é suposto em vez de perguntado
+aparece para você corrigir e fica escrito em `docs/specs/<slug>/brief.md`. Uma
+mudança pequena pode ir direto dali para o `/flow-implement <slug>`.
 
 **2. `/flow-spec`**
 
@@ -161,8 +167,8 @@ código roda o `flow-check` sobre tudo:
 - confere as decisões difíceis de reverter e o fora do escopo;
 - revisa o diff com a seção de review das skills de estilo.
 
-Se ele reprova, tudo o que foi achado é corrigido de uma vez, e o mesmo
-sub-agente checa de novo. No fim, o usuário recebe a tabela critério → teste,
+Se ele reprova, tudo o que foi achado é corrigido de uma vez, e um
+sub-agente novo lê só as correções. No fim, o usuário recebe a tabela critério → teste,
 e a spec registra a aprovação.
 
 Se a checagem aprova, ele sugere o `/flow-consolidate` para quando você
@@ -178,6 +184,8 @@ entregue, o que ainda vale vai para os docs do projeto e a spec é apagada:
 - o `docs/architecture.md` é atualizado para a forma que vale hoje, ou escrito
   inteiro a partir do código na primeira vez; uma seção que cresce demais vai
   para `docs/architecture/<seção>.md`, se você aceitar;
+- o que o código faz porque ninguém foi perguntado vai para o
+  `docs/assumptions.md`;
 - o que a spec deixou para depois vai para o `docs/roadmap.md`;
 - termos novos do domínio vão para o `GLOSSARY.md`, e comandos novos para o
   `CLAUDE.md`, só os que você aceitar;

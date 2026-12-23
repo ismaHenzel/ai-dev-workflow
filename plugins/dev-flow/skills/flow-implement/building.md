@@ -38,6 +38,25 @@ that is the largest cost of a long build. Make independent reads and edits in
 one turn. Read the part of a large file you need, and nothing twice. Send
 noisy output to a file and read its end or its failures.
 
+## From a brief
+
+In the conversation mode with a `docs/specs/<slug>/brief.md`, `Decided` and
+`Assumed` are what to build, and `Rejected` what not to. An entry under `Open`
+is asked before starting. In the last commit, move the assumptions to
+`docs/assumptions.md`, as [../flow-spec/brief.md](../flow-spec/brief.md) says
+under "Where an assumption is kept", and delete the brief. A brief in the
+working copy is not a pending change: it belongs to this work.
+
+With or without a brief, a choice you make here that the user would notice and
+nobody settled gets its row too. So does a question that only comes up while
+building or checking, unless it is one of the five stops below: take the
+answer you would recommend, write the row, and name it in the report. Asking
+then costs the user a wait for something they can overrule by reading a line.
+
+**A new program ends with a README:** what it does, how to install and run it,
+and the rules the user settled. In a project that has one, correct what the
+work made false.
+
 ## Commits
 
 Subject and body follow the project's convention. With a spec, the message
@@ -66,8 +85,7 @@ evidence; an implementer sub-agent hands back `stopped` instead:
    stored schema, a contract someone consumes, a new dependency, a backfill, a
    pattern new to the codebase (in the conversation mode, suggest
    `/flow-spec`);
-3. the same failure survives two fixes, or a check's finding survives its
-   fix;
+3. the same failure survives two fixes;
 4. the work is blocked by something outside it;
 5. a remainder of one criterion overflows again.
 

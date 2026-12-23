@@ -1,6 +1,6 @@
 ---
 name: flow-consolidate
-description: Close a delivered spec - move what still holds into the project's docs (ADRs, docs/architecture.md, docs/roadmap.md, GLOSSARY.md, the commands in CLAUDE.md), propose its lessons for the knowledge vault, and delete docs/specs/<slug>/, leaving git as its archive. Run once the user has accepted the work, usually after the pull request's review.
+description: Close a delivered spec - move what still holds into the project's docs (ADRs, docs/architecture.md, docs/assumptions.md, docs/roadmap.md, GLOSSARY.md, the commands in CLAUDE.md), propose its lessons for the knowledge vault, and delete docs/specs/<slug>/, leaving git as its archive. Run once the user has accepted the work, usually after the pull request's review.
 argument-hint: "<spec path or slug>"
 disable-model-invocation: true
 ---
@@ -21,6 +21,7 @@ the spec.
 | `docs/adr/NNNN-<slug>.md` | A decision hard to reverse that a reader would wonder about | This skill, from a spec's one-way doors |
 | `docs/adr/superseded/` | The ADRs a later spec reversed | This skill |
 | `docs/architecture.md`, and `docs/architecture/<section>.md` for a section moved out of it | The shape that holds today | This skill; between consolidations, whoever changes the code, flagged by `flow-check` |
+| `docs/assumptions.md` | What the code does because nobody was asked | This skill, from a spec's assumptions; `/flow-implement`, for work without a spec |
 | `docs/roadmap.md` | Work decided and not yet specced, in order | This skill |
 | `GLOSSARY.md` | The project's domain terms | `domain-modeling` in a conversation; this skill, with the user's yes |
 | `CLAUDE.md` | The commands a session needs, and where these files are | This skill adds commands; `/flow-setup` writes the pointer |
@@ -197,8 +198,13 @@ removes a row when its spec ships.
 
 Done when every deferring row of Out of scope has a place.
 
-### 6. Glossary, commands and lessons
+### 6. Assumptions, glossary, commands and lessons
 
+- **Assumptions.** Each row of the spec's Assumptions marked `n` that the
+  code embodies, and that no ADR or architecture section holds, joins
+  `docs/assumptions.md`, as [../flow-spec/brief.md](../flow-spec/brief.md)
+  says under "Where an assumption is kept". Take out each row this work made
+  false.
 - **Glossary.** List the domain terms the spec defined or relied on that
   `GLOSSARY.md` lacks, in `domain-modeling`'s glossary format: only terms
   specific to this project, never a general programming term. Write none
@@ -244,8 +250,9 @@ Done when every citation found is rewritten.
 Tell the user, in this order:
 
 1. each ADR, in full, and each one moved to `superseded/`;
-2. the diff of `docs/architecture.md`, `docs/roadmap.md`, `CLAUDE.md` and
-   `docs/flow.md`;
+2. the diff of `docs/architecture.md`, `docs/assumptions.md`,
+   `docs/roadmap.md`, `CLAUDE.md` and `docs/flow.md`; an assumption the user
+   confirms here leaves the file, since it is now their decision;
 3. each glossary term and each lesson proposed, for a yes or a no;
 4. each citation rewritten, and each document the spec cites that is not in
    the repository;
