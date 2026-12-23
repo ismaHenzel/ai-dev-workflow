@@ -52,8 +52,19 @@ ask of it.
 
 ### 3. Ask once, before writing
 
-Send the user one message holding three things:
+Send the user one message holding four things:
 
+- **Open decisions:** those that are the user's and that nothing settled yet,
+  with your recommendation. With no brief, this message stands in for the
+  interview: read "Prepare", "What earns a question" and "A round's format" in
+  [../flow-grilling/SKILL.md](../flow-grilling/SKILL.md), and ask up to seven.
+  With a brief, at most three, only where a wrong guess would make the user
+  reject the result or redo work, and never what it lists under `Assumed`,
+  unless the code contradicts it.
+- **What you are assuming instead,** as that format shows it: one line each,
+  for the user to overrule by number, the premises of the request included.
+  This is where a rule they forgot to mention comes out; a spec that shows it
+  only once written shows it too late. With a brief, only the new ones.
 - **Test seams:** where the tests will enter. Prefer seams that already exist,
   take the highest one, and keep them few across the codebase; one is ideal.
 - **Knowledge:** read [knowledge.md](knowledge.md), rank what this work could
@@ -61,11 +72,6 @@ Send the user one message holding three things:
   `docs/flow.md`, say in one line that `/flow-setup` writes one, so the next
   spec starts from it; when your CLAUDE.md names no vault, say that it adds
   one.
-- **Open decisions:** at most three, with your recommendation: those that are
-  the user's, that nothing settled yet, and where a wrong guess would make
-  them reject the result or redo work. Any other you decide, as an assumption
-  marked `n`. Do not ask again what a brief lists under `Assumed`, unless the
-  code contradicts it.
 
 Done when the user has confirmed the seams and the list and answered every
 decision. "You pick" is an answer: it becomes an assumption confirmed `y`,

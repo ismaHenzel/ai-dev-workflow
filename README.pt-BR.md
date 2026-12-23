@@ -70,9 +70,9 @@ Também foram lidos e aproveitados; as cópias de referência estão em
   se escrevem duas specs para dois problemas.
 - **Tickets só para trabalho grande.** Por padrão, o `/flow-implement`
   constrói a spec inteira numa sessão, de uma vez só, e depois de uma
-  compactação relê a spec e segue. O `/flow-tickets` corta uma spec longa em
-  cada ponto onde algo além do agente consegue verificar um comportamento,
-  nunca num orçamento de tokens.
+  compactação relê a spec e segue. O `/flow-tickets` é para trabalho que não
+  cabe numa sessão, e corta no menor número de tickets que isso permite, cada
+  um terminando onde dá para verificar um comportamento.
 - **Uma checagem só, no fim, por um agente que não escreveu o código.** Ele
   confere cada critério de cada ticket contra um teste que ele lê
   (`flow-check`). Entre um ticket e outro, só os testes e as ferramentas do
@@ -93,6 +93,19 @@ num repositório separado, `dev-standards`, ainda não público.
 ## O fluxo
 
 Planejar → Implementar → Checar, com Consolidar como saída.
+
+**Qual caminho usar.** Medido em dois programas, com um usuário simulado, contra
+o mesmo modelo sem o plugin ([docs/benchmark.md](docs/benchmark.md)):
+
+| O trabalho | Caminho | Custo, contra não usar o plugin |
+|---|---|---|
+| Pequeno, ou cabe numa sessão | `/flow-grill`, depois `/flow-implement <slug>` | umas 2× |
+| Muda dados gravados ou um contrato que outros usam, ou outra pessoa aprova | `/flow-spec` (depois do `/flow-grill`, ou direto), depois `/flow-implement <slug>` | 2,5 a 3× |
+| Não cabe em nenhuma sessão | o mesmo, com `/flow-tickets` antes de construir | não medido |
+
+O que isso compra: 27 de 27 e 56 de 57 testes escondidos certos na primeira
+entrega, contra 22 e 47 sem o plugin. Para uma coisa rápida e só sua, pode não
+valer a pena.
 
 **0. `/flow-setup`** (uma vez por máquina e por projeto). Aponta os vaults de
 conhecimento no `~/.claude/CLAUDE.md`, dá permissão de leitura neles, confere
@@ -116,9 +129,9 @@ mudança pequena pode ir direto dali para o `/flow-implement <slug>`.
   `brief.md` curto e sugere `/clear`, para o planejamento não reler a conversa
   inteira a cada turno.
 - Lê o código que a mudança vai tocar.
-- Para uma única vez e pergunta três coisas: por onde os testes vão entrar, o
-  que carregar (uma tabela em ordem de relevância, com o que ficou de fora e
-  por quê) e as decisões que ficaram em aberto.
+- Para uma única vez, com as decisões que ficaram em aberto, o que está supondo
+  em vez de perguntar, por onde os testes vão entrar e o que carregar (uma
+  tabela em ordem de relevância, com o que ficou de fora e por quê).
 - Escreve `docs/specs/<slug>/spec.md`: critérios numerados, decisões
   difíceis de reverter (*one-way doors*), o que está fora do escopo, o plano
   (*Shape*) e os pontos de entrada dos testes.
@@ -129,13 +142,13 @@ mudança pequena pode ir direto dali para o `/flow-implement <slug>`.
   commit.
 
 **3. `/flow-tickets`** (só para trabalho grande). Corta a spec em tickets ao
-lado dela. Cada ticket entrega o menor grupo de critérios que dá para
-verificar sozinho, e diz de quais outros depende e que conhecimento carrega. O
-usuário aprova antes de virar commit.
+lado dela. Cada ticket é o tanto que uma sessão constrói, termina onde dá para
+verificar um comportamento sozinho, e diz de quais outros depende e que
+conhecimento carrega. O usuário aprova antes de virar commit.
 
 **4. `/flow-implement`.** O modo depende do argumento:
 
-- sem nada: implementa o que a conversa decidiu;
+- sem nada, ou o slug de um brief: implementa o que a conversa decidiu;
 - uma spec sem tickets: faz tudo nesta sessão;
 - uma spec e um ticket: faz só aquele ticket;
 - uma spec com tickets: modo orquestrado, com um sub-agente por ticket em
@@ -205,9 +218,11 @@ apaga os trailers, e os merges por ticket junto com eles.
 
 - Escritas: `flow-setup`, `flow-spec`, `flow-tickets`, `flow-implement`,
   `flow-check`, `flow-consolidate`.
-- Usado até agora num projeto real, antes da 0.7.0: uma spec entregue e
-  consolidada, outra em andamento. A 0.7.0 (uma checagem só no fim, conhecimento por
-  papel, o perfil) só rodou em projetos de brinquedo.
+- Usado num projeto real: uma spec entregue e consolidada, e uma segunda
+  entregue com a 0.7.0, com a checagem final.
+- Medido em dois programas contra o mesmo modelo sem o plugin, com um usuário
+  simulado: [docs/benchmark.md](docs/benchmark.md). Os tickets não foram
+  medidos.
 - Em aberto: como uma lição de trabalho que nunca é consolidado chega ao vault
   (tópico 8); quando uma seção da arquitetura ganha um arquivo próprio (tópico
   15). Avaliar o fluxo contra outros fluxos de spec é o tópico 12, no

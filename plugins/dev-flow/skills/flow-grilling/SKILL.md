@@ -54,8 +54,11 @@ still open, and then waits.
 - **Round 1:** at most seven questions.
 - **From round 2 on, the bar rises.** Ask only when a wrong guess would make
   the user reject the result or redo work, or when an answer contradicts
-  another. At most three questions, and usually none: what an answer opened
-  and this bar does not pass becomes an assumption.
+  another or can be read two ways that build different things. A short answer
+  settles what was asked, not the case you then ran it into: put that case to
+  the user, with an example, instead of assuming a reading. At most three
+  questions, and usually none: what an answer opened and this bar does not
+  pass becomes an assumption.
 
 When no question passes, the interview is over. Do not open a round to be
 thorough.

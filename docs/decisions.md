@@ -1405,7 +1405,21 @@ assumptions the user could want otherwise, for them to overrule by number. In
 the runs that surfaced most of the rules the old grill had asked about. The
 first version missed one twice in four (everyone pays an equal share): it was
 a premise of the request, so nothing pointed at it. The skill now has the
-model look for premises, and both interviews run since named it.
+model look for premises, and the interviews on that request since then all
+named it.
+
+**An answer that can be read two ways is a question.** "Whoever left takes no
+part in a new expense" was taken in one run as decided by the day the expense
+is entered, and shown as an assumption the user accepted without noticing; in
+another the grill saw it clash with an earlier answer and asked. The reviewer
+marked the first reading as the worst defect of two programs. With the rule in
+place, the next interview put the case to the user with an example.
+
+**`/flow-spec` without an interview does the interview's job.** Started
+straight from the request, its first message asked its questions and kept what
+it was assuming for the spec's table, so two rules never came up. The message
+now follows the interview's bar and format, assumptions included, and puts the
+user's decisions before the test seams and the knowledge.
 
 **An assumption has a home for as long as nobody has chosen it:**
 `docs/assumptions.md`, written by `/flow-implement` for work without a spec and
@@ -1417,7 +1431,8 @@ interview itself, in a format shared by the skills that read it
 **A brief is enough for one session's work.** The interview ends by suggesting
 `/flow-implement`, and `/flow-spec` only when the work does not fit one
 session, changes stored data or a contract others use, or needs the approval
-of someone who was not there. Through the full flow, the same request cost
+of someone who was not there. On the second task, which had all three, the spec
+cost US$ 2.77 more than the short path and gave the better program. Through the full flow, the same request cost
 US$ 5.06 and 19 minutes before any code: a spec of 51 criteria and 5,400
 words, and ten tickets, for a program one session built in 19 turns. A spec
 now aims for twenty criteria and 2,000 words.
@@ -1449,8 +1464,15 @@ that looped ate the machine's memory, and three background sessions were
 killed. On `url2kindle` a probe of hostile inputs was what found a crash on a
 damaged image, so probes stay, with a time limit, a memory limit and few cases.
 
-**A new program ends with a README.** The program built through the flow was
-the only one without it.
+**A new program ends with a README.** The first program built through the flow
+was the only one without it.
+
+**What the flow is for, after this.** Without it a medium program costs half
+and takes half the time, and fails first on the same unstated rules every
+time. The interview is what fixes that; the rest buys tests, commits, a second
+reader and a record of what nobody chose. So the default is the short path,
+and the spec is for work with stored data, a contract or more than one
+session. Tickets remain for work no session holds, which was not measured.
 
 ## Open
 

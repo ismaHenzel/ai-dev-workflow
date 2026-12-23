@@ -69,9 +69,9 @@ Also read and borrowed from; reference copies are in `docs/sources/`:
   written only for two problems.
 - **Tickets only for large work.** By default `/flow-implement` builds the
   whole spec in one session, in a single shot, and after a compaction it
-  re-reads the spec and goes on. `/flow-tickets` cuts a long spec at each
-  point where something other than the agent can verify a behaviour, never at
-  a token budget.
+  re-reads the spec and goes on. `/flow-tickets` is for work that no single
+  session holds, and cuts it into as few tickets as that allows, each ending
+  where a behaviour can be verified.
 - **One check, at the end, by an agent that did not write the code.** It
   verifies every criterion of every ticket against a test it reads
   (`flow-check`). Between tickets only the project's own tests and tools
@@ -92,6 +92,18 @@ separate repository, `dev-standards`, not public yet.
 ## The flow
 
 Plan → Implement → Check, with Consolidate as the exit.
+
+**Which path to take.** Measured on two programs, with a simulated user, against
+the same model without the plugin ([docs/benchmark.md](docs/benchmark.md)):
+
+| The work | Path | Cost, against no plugin |
+|---|---|---|
+| Small, or fits one session | `/flow-grill`, then `/flow-implement <slug>` | about 2× |
+| Changes stored data or a contract others use, or somebody else approves it | `/flow-spec` (after `/flow-grill`, or straight), then `/flow-implement <slug>` | 2.5 to 3× |
+| No single session holds it | the same, with `/flow-tickets` before building | not measured |
+
+What it buys: 27 of 27 and 56 of 57 hidden checks right at the first delivery,
+where no plugin got 22 and 47. A quick thing of your own may not be worth it.
 
 **0. `/flow-setup`** (once per machine and per project). Points
 `~/.claude/CLAUDE.md` at the knowledge vaults, grants read permission on them,
@@ -115,9 +127,9 @@ straight from there to `/flow-implement <slug>`.
   `brief.md` and suggests `/clear`, so the planning does not re-read the whole
   conversation on every turn.
 - Reads the code the change will touch.
-- Stops once and asks three things: where the tests will enter, what to load
-  (a ranked table, with what was left out and why), and the decisions still
-  open.
+- Stops once, with the decisions still open, what it is assuming instead of
+  asking, where the tests will enter, and what to load (a ranked table, with
+  what was left out and why).
 - Writes `docs/specs/<slug>/spec.md`: numbered criteria, decisions that are
   hard to reverse (one-way doors), what is out of scope, the plan (Shape) and
   the test seams.
@@ -127,13 +139,14 @@ straight from there to `/flow-implement <slug>`.
   approved, the spec gets `approved` with the user's words and is committed.
 
 **3. `/flow-tickets`** (large work only). Cuts the spec into tickets beside
-it. Each ticket delivers the smallest group of criteria that can be verified
-on its own, and names the tickets that block it and the knowledge it loads.
+it. Each ticket is as much as one session builds, ends where a behaviour can be
+verified on its own, and names the tickets that block it and the knowledge it
+loads.
 The user approves before they are committed.
 
 **4. `/flow-implement`.** The mode depends on its argument:
 
-- nothing: builds what the conversation settled;
+- nothing, or the slug of a brief: builds what the conversation settled;
 - a spec without tickets: builds all of it in this session;
 - a spec and a ticket: builds only that ticket;
 - a spec with tickets: orchestrated mode, one sub-agent per ticket on
@@ -199,9 +212,10 @@ them, and the per-ticket merges with them.
 
 - Written: `flow-setup`, `flow-spec`, `flow-tickets`, `flow-implement`,
   `flow-check`, `flow-consolidate`.
-- Used on one real project so far, before 0.7.0: one spec delivered and
-  consolidated, a second in progress. 0.7.0 (one check at the end, knowledge by role, the
-  profile) has run only on toy projects.
+- Used on one real project: one spec delivered and consolidated, a second
+  delivered with 0.7.0, its last check included.
+- Measured on two programs against no plugin, with a simulated user:
+  [docs/benchmark.md](docs/benchmark.md). Tickets were not measured.
 - Open: how a lesson from work that is never consolidated reaches the vault
   (topic 8); when a section of the architecture moves to a file of its own
   (topic 15). Evaluating the flow against other spec flows is topic 12 in
