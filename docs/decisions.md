@@ -1267,14 +1267,18 @@ mode, seams chosen without asking. `dev-flow` goes to 0.6.0.
 
 ## Open
 
-- `flow-check`'s comparison with the base has run only as git commands in a
-  scratch repository (2026-12-19). Untested: whether a project's suite can be
-  set up in a fresh worktree (a virtual environment, `node_modules`), and
-  what that costs a check.
+- `flow-check`'s worktree at the base ran once in a real check (2026-12-21,
+  `url2kindle`'s ticket 02): the checker made it detached in its scratch
+  folder, ran `uv run` there to compare behaviour at the base and the tip,
+  and removed it. No test failed at the tip, so the rule for a failing test
+  has not run. Untested: a project whose fresh worktree needs more setup
+  (`node_modules`), and what that costs a check.
 - Of the spec workflow's own skills, `flow-spec`, `flow-tickets`,
-  `flow-implement`, `flow-setup` and `flow-check` are written (2026-11-24 to
-  2026-12-02) and none has run; `flow-consolidate` is written (2026-12-13)
-  and has run once, without its commit (below). Mattpocock copies sit beside
+  `flow-implement` and `flow-check` have run in `url2kindle`: the first
+  spec's tickets and checks on 2026-12-07 (session `528532f0`), and the
+  second spec, `portar-o-nucleo-do-wip`, from 2026-12-19 (below). No run of
+  `flow-setup` shows in the transcripts. `flow-consolidate` has run once,
+  without its commit (below). Mattpocock copies sit beside
   them, and the plugin is installed (2026-12-01). `sdd-workflow.md` still describes
   the mattpocock flow, and `content-map.md` still lists a project's
   `CODING_STANDARDS.md`, which the flow no longer uses (2026-12-02).
@@ -1293,19 +1297,25 @@ mode, seams chosen without asking. `dev-flow` goes to 0.6.0.
   existing architecture edited in place. The run's permissions denied it
   `uv run pytest` and `pandoc --version`, so the test counts it wrote rest on
   the ticket notes.
-- `flow-implement`'s orchestrated mode has never run. Untested: whether
-  `SendMessage` reaches an implementer or a checker that has already handed
-  back (the re-check leans on it); whether the Agent tool's
+- `flow-implement`'s orchestrated mode has run twice, its tickets in
+  sequence (2026-12-07; 2026-12-21, below). Whether `SendMessage` reaches an
+  implementer that has already handed back was about to be seen on
+  2026-12-23, when the session sent ticket 02's findings to its implementer.
+  Untested: whether the Agent tool's
   `isolation: "worktree"` applies to a `general-purpose` sub-agent (a summary
   of the docs tied it to forks); where a sub-agent's worktree goes and what
   its branch is called.
-- `flow-check` has never run. Untested: whether a checker finds each
-  criterion's test from the trailers, whether its reading of "would this
-  test fail with the criterion false" catches a weak test, and how long a
-  check takes and costs beside the built-in `code-review`'s US$ 0.12.
-- No skill of `dev-flow` has done real work yet. The Skill tool reaches a
-  plugin's skill by its bare name (2026-12-01), so `flow-grill-docs` should
-  reach `grilling` and `domain-modeling`; not run.
+- `flow-check` has run three times on 2026-12-07 and twice on 2026-12-21.
+  Each checker found every criterion's test from the trailers. On ticket 01
+  it proved a test would fail by changing one character in a scratch copy of
+  a golden, and passed (17 turns, 16k output tokens, about 5 minutes). On
+  ticket 02 it stopped on a `spec` finding (D2 against criterion 12) and
+  four bugs, each confirmed by running at the base and the tip, with the
+  suite green at 107 passed (52 turns, 57k output and 8.0M cache-read
+  tokens, about 14 minutes).
+- `flow-grill-docs` has not run. The Skill tool reaches a plugin's skill by
+  its bare name (2026-12-01), so it should reach `grilling` and
+  `domain-modeling`.
 - Whether a sub-agent receives `~/.claude/CLAUDE.md`, as it receives the
   project's: observed for the sub-agent the built-in `/code-review` launches
   (2026-12-02, `harness-notes.md`), not for one launched with the Agent tool.
@@ -1314,10 +1324,24 @@ mode, seams chosen without asking. `dev-flow` goes to 0.6.0.
   not in auto mode; the vault in `permissions.additionalDirectories` removes
   the prompt for the Read tool, in the session and in its sub-agents
   (`harness-notes.md`, 2026-12-01). No settings file holds it yet.
-- The check of an implementer's or a checker's loads from its transcript,
-  and the substitution of a missing item, have never run in a real ticket.
+- The check of the loads from a transcript ran on 2026-12-21: the main
+  session read each sub-agent's transcript before acting on its hand-back.
+  `python-standard` and `standards-core` were not loaded on that machine, so
+  every sub-agent read their `SKILL.md` by the cache path the spec gave, and
+  said so in its `Knowledge:` line.
 - Whether `design-patterns` loads when `/flow-spec` writes a spec's Shape, as its
   description says it should: untested.
 - Whether an implementer sub-agent is compacted or fails when its context runs
   out, and what it sees in either case: untested. The overflow rule of
-  2026-12-01 leans on it; the first run in `url2kindle` is the test.
+  2026-12-01 leans on it. On 2026-12-21 the ticket 02 implementer reached
+  313k tokens without compacting, past the 304k at which the main session
+  had compacted (`harness-notes.md`).
+- Seen in the 2026-12-21 run and not fixed. A knowledge item named by its
+  path in the plugin cache carries the plugin's version
+  (`python-standard/0.2.0/`), so it breaks at the next version. `flow-tickets`
+  wrote planning notes under a ticket's `## Notes`, the section
+  `flow-implement` leaves to the implementer and `flow-check` reads as the
+  author's account; the implementer added its own below them.
+  `flow-implement` does not say what becomes of the other findings of a
+  check `stopped` on a `spec` finding once the user has decided; in the run,
+  the session sent them all to the ticket's implementer.

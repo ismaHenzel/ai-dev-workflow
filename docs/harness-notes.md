@@ -215,6 +215,34 @@ transcripts:
   the call (`source`) and on what ground (`reasonType`: `mode`, `classifier`).
   Read 2026-12-01.
 
+Observed on Claude Code 2.1.356, 2026-12-19 to 2026-12-23, watching an
+orchestrated run in `url2kindle` (session `210fcd48`, model
+`claude-opus-5-5`) with `tools/transcripts/watch.py` and `summ.py`:
+
+- **The main session compacted on its own at about 304k tokens**
+  (`compact_boundary`, `trigger: auto`, `preTokens: 303606`, 62 s; session
+  `7698df30`, 2026-12-19). **An implementer sub-agent reached 312,724 tokens
+  and did not compact** (ticket 02, 2026-12-21). So a sub-agent's limit is
+  not the one seen in the main session, and what it does at its limit is
+  still unknown.
+- **A sub-agent's hand-back reaches the main session as a user message**,
+  "Another Claude session sent a message: `<agent-message from="<id>">`
+  [Subagent hand-back] …", with the Agent tool called without
+  `run_in_background`; the main session ends its turn while it waits.
+- **The Skill tool refuses a skill whose plugin is not loaded** with
+  "Unknown skill: … The plugin "python-standard" did not load in this
+  session (not in its marketplace)"; the bare name fails the same way.
+  Reading the `SKILL.md` by its path in `~/.claude/plugins/cache/` works.
+- **A turn waiting on `AskUserQuestion` was not on disk while it waited.**
+  From 03:24 on 2026-12-21 the transcript did not grow, yet after the
+  user's answer on 2026-12-23 it held a text line at 03:15:11 and the
+  question at 03:15:15. So a transcript that stops growing may be a pending
+  question, not a hung tool call.
+- **The cost of a large ticket is its context read again on every turn:**
+  the ticket 02 implementer (13 criteria, 35 files) took 82 turns, 111k
+  output tokens and 17.4M cache-read tokens, with its context between 200k
+  and 313k for most of the run.
+
 Not established: whether the model sees its own context usage while it works;
 what a sub-agent does when its context runs out (compaction or failure;
 `decisions.md`, Open). The main session, after a compaction, continues from a
