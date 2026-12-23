@@ -24,6 +24,7 @@ the spec.
 | `docs/roadmap.md` | Work decided and not yet specced, in order | This skill |
 | `GLOSSARY.md` | The project's domain terms | `domain-modeling` in a conversation; this skill, with the user's yes |
 | `CLAUDE.md` | The commands a session needs, and where these files are | This skill adds commands; `/flow-setup` writes the pointer |
+| `docs/flow.md` | What the flow loads here, and the commands that judge a change | `/flow-setup`, and `/flow-spec` with the user's yes; this skill corrects a command the work changed |
 
 Each file is created when there is something to write in it. Headings stay as
 below, in English; prose follows the project's language. Modules go by the
@@ -56,10 +57,15 @@ git log --format='%(trailers:key=Criteria,valueonly,separator=%x2C)' \
   --grep="^Spec: $slug\$" HEAD | tr ',' '\n' | tr -d ' ' | grep -v '^$' | sort -nu
 ```
 
-If it is not, name each open ticket and each criterion with no commit, and
-ask: still in progress, or abandoned? In progress, stop: a consolidated spec
+If it is not delivered, name each open ticket and each criterion with no
+commit, and ask: still in progress, or abandoned? In progress, stop: a consolidated spec
 cannot be built further. Abandoned, go on, writing no ADR and changing no
 architecture for what did not ship; the commit says why it was abandoned.
+
+Delivered work is also checked when the spec holds a `**Checked:** pass` line: a ticket's
+`done` says only that its tests passed. Without that line, say that no
+checker has read the work, suggest `/flow-implement <slug>`, which goes
+straight to the check, and stop unless the user says to go on without it.
 
 The flow assumes the work reached this branch through merge commits. A
 squash merge, or a rebase that rewrote the messages, leaves the code here and
@@ -67,7 +73,8 @@ no commit carrying the spec's trailers. If that is what the log shows, say
 so instead of asking, since neither answer fits, and let the user decide how
 to go on.
 
-Done when the work is delivered, or the user said it was abandoned.
+Done when the work is delivered and checked, or the user said it was
+abandoned or to go on unchecked.
 
 ### 2. Read what the work left
 
@@ -198,7 +205,8 @@ Done when every deferring row of Out of scope has a place.
   before the stop; the user accepts or drops each.
 - **Commands.** The commands the work introduced that a later session needs
   (running the suite, regenerating what it records) go into the project's
-  `CLAUDE.md`, under its commands, if it is not already there. With no
+  `CLAUDE.md`, under its commands, if it is not already there; one that
+  replaced a command of `docs/flow.md` is corrected there too. With no
   `CLAUDE.md`, create one holding the commands, and suggest `/flow-setup` for
   the pointer to the docs.
 - **Lessons.** What this work taught that would serve another project: a
@@ -236,7 +244,8 @@ Done when every citation found is rewritten.
 Tell the user, in this order:
 
 1. each ADR, in full, and each one moved to `superseded/`;
-2. the diff of `docs/architecture.md`, `docs/roadmap.md` and `CLAUDE.md`;
+2. the diff of `docs/architecture.md`, `docs/roadmap.md`, `CLAUDE.md` and
+   `docs/flow.md`;
 3. each glossary term and each lesson proposed, for a yes or a no;
 4. each citation rewritten, and each document the spec cites that is not in
    the repository;

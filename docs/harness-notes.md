@@ -243,6 +243,26 @@ orchestrated run in `url2kindle` (session `210fcd48`, model
   output tokens and 17.4M cache-read tokens, with its context between 200k
   and 313k for most of the run.
 
+### Cost
+
+Read on 2026-12-22 from this machine's transcripts, with the prices of
+`platform.claude.com/docs/en/about-claude/pricing` that day (Opus 5.5 and 5.6,
+per million tokens: input US$ 4, output US$ 20, cache read US$ 0.20, cache
+write US$ 5 for five minutes and US$ 8 for one hour):
+
+- **A `general-purpose` sub-agent starts at 19k to 31k tokens** before it
+  reads anything, on Opus 5.5, depending on what the session had installed;
+  an `Explore` one started at 15k and `web-fetch` ones at 4k (both on Haiku
+  5.5, another tokenizer perhaps). So an agent type
+  with fewer tools starts smaller. No agent type of the flow's own was tried.
+- **Every cache write by a sub-agent was a five-minute one,** and every one by
+  a main session a one-hour one. A sub-agent woken later than that writes its
+  whole context again.
+- **Coming back to a long session after the cache expired writes it all
+  again:** 278k tokens in one turn after a night, 212k in another.
+- `python-style` and `design-patterns` together added 7.2k tokens to the
+  context.
+
 Not established: whether the model sees its own context usage while it works;
 what a sub-agent does when its context runs out (compaction or failure;
 `decisions.md`, Open). The main session, after a compaction, continues from a

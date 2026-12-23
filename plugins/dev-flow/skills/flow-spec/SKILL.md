@@ -1,16 +1,17 @@
 ---
 name: flow-spec
 description: Turn the current conversation into a spec at docs/specs/<slug>/spec.md, reviewed by a fresh sub-agent, for the user to approve before /flow-implement.
+argument-hint: "[slug or path of a brief]"
 disable-model-invocation: true
 ---
 
 # To spec
 
-Turn what the conversation settled, and what the code shows, into a spec. The
-implementer, the checker and the PR reviewer all read it without having seen
-this conversation, so write for that **fresh reader**: the spec passes when
-someone holding only this file and the repository can build the change and
-check it.
+Turn what the conversation, or its brief, settled, and what the code shows,
+into a spec. The implementer, the checker and the PR reviewer all read it
+without having seen this conversation, so write for that **fresh reader**:
+the spec passes when someone holding only this file and the repository can
+build the change and check it.
 
 Facts you look up in the code. Decisions you ask: scope, product behaviour, a
 trade-off. What the conversation already settled you synthesize, without
@@ -18,30 +19,46 @@ asking again.
 
 ## Process
 
-### 1. Explore
+### 1. Start light
+
+Everything already in the conversation is read again on every turn of the
+planning. So:
+
+- The argument names a brief (`docs/specs/<slug>/brief.md`): read it. It is
+  the conversation, and what it lists as decided the user decided.
+- The conversation holds little beyond the request: go on.
+- The conversation holds a grill, an exploration or other work: write the
+  brief from the template below, tell the user its path, suggest `/clear` and
+  then `/flow-spec <slug>`, and stop. If the user prefers to go on here, go
+  on; the brief then serves a compaction.
+
+Done when the session holds the request and what was settled, and little
+else.
+
+### 2. Explore
 
 Read the code the change crosses, and, where they exist, the project's
-`GLOSSARY.md`, `docs/adr/`, `docs/architecture.md` (with the section files
-it points to) and `docs/roadmap.md`.
-Write in the project's vocabulary and conform to its ADRs. When the work is
-a row of the roadmap, take that row's slug for the spec.
+`GLOSSARY.md`, `docs/flow.md`, the ADRs in `docs/adr/` whose titles touch the
+change, `docs/architecture.md` (with the section files the change reaches)
+and `docs/roadmap.md`. Write in the project's vocabulary and conform to its
+ADRs. When the work is a row of the roadmap, take that row's slug for the
+spec.
 
 Done when every module the Shape will name is one you have read, so each
 `(exists)` you write is true: that module already does what the criteria will
 ask of it.
 
-### 2. Ask once, before writing
+### 3. Ask once, before writing
 
 Send the user one message holding three things:
 
 - **Test seams:** where the tests will enter. Prefer seams that already exist,
   take the highest one, and keep them few across the codebase; one is ideal.
-- **Knowledge:** what the work must load, chosen for this task from four
-  sources: the installed skills whose descriptions fit the languages and the
-  kind of change; the MCP servers the task touches; the repository's own docs;
-  the notes of each vault your CLAUDE.md names, found as that vault's contract
-  file says (when it names none, say in one line that `/flow-setup` adds
-  one). Written as under "Knowledge" below.
+- **Knowledge:** read [knowledge.md](knowledge.md), rank what this work could
+  load, and show the table it gives, with your recommendation. With no
+  `docs/flow.md`, say in one line that `/flow-setup` writes one, so the next
+  spec starts from it; when your CLAUDE.md names no vault, say that it adds
+  one.
 - **Open decisions:** each decision that is the user's and that the
   conversation left open, with your recommendation.
 
@@ -49,22 +66,20 @@ Done when the user has confirmed the seams and the list and answered every
 decision. "You pick" is an answer: it becomes an assumption confirmed `y`,
 with the rationale "user delegated".
 
-### 3. Load the knowledge
-
-Load each skill on the list with the Skill tool, and read each doc and note.
-Tell the user which item you could not find, and mark it `(not found)` in the
-list.
-
-Done when every item is loaded or marked.
+Then load the `plan` items only: each skill with the Skill tool, each doc and
+note read. An `implement` item is loaded here only when the Shape cannot be
+drawn without it. Tell the user which item of any role you could not find,
+and mark it `(not found)` in the list.
 
 ### 4. Write the spec
 
 Write `docs/specs/<slug>/spec.md` from the template below, with
 `**Status:** draft`. The slug is the title in kebab-case.
 
-When that folder already exists, this run revises its spec: edit it in place,
-keep every number (a dropped criterion keeps its number, struck through, with
-the reason), and set the status back to `draft`.
+When that folder already holds a `spec.md`, this run revises it: edit it in
+place, keep every number (a dropped criterion keeps its number, struck
+through, with the reason), set the status back to `draft`, and remove a
+`**Checked:**` line, since what it vouched for has changed.
 
 Done when every section is present and each sentence of the request, read
 again one at a time, lands on a criterion, an out-of-scope row or an open
@@ -95,8 +110,12 @@ Done when every finding sits in one of the three.
 Tell the user, in this order: the spec's path; each finding and what you did
 with it; the open questions; the one-way doors; anything that changes stored
 data or a contract someone consumes; each knowledge item marked
-`(not found)`. If the spec looks too large for one session, suggest
-`/flow-tickets`. Then stop: this is the user's one stop before
+`(not found)`; each row this spec would add to `docs/flow.md`, when it
+exists: an item the user accepted that other work here would use too, or one
+they turned down for the whole project. If the spec has more than about ten
+criteria, or groups of criteria that share no module, suggest
+`/flow-tickets`: a session that builds a long spec whole re-reads all of it
+to the end. Then stop: this is the user's one stop before
 `/flow-implement`.
 
 Apply the changes the user asks for and present again. The review runs once
@@ -111,8 +130,10 @@ keeps the file, not the chat.
 When every open question is answered and the user approves, set
 `**Status:** approved YYYY-MM-DD — user: "<their words>"`, quoting the message
 that approved. The line holds only words the user wrote; until then the
-status stays `draft`. Then commit the spec folder on its own and suggest
-`/flow-implement`.
+status stays `draft`. Then delete the brief, which the spec replaces, commit
+the spec folder and the rows accepted for `docs/flow.md`, and suggest
+`/clear` and then `/flow-implement <slug>`, or `/flow-tickets <slug>`: neither
+needs this conversation.
 
 ## Writing the spec
 
@@ -132,7 +153,7 @@ status stays `draft`. Then commit the spec folder on its own and suggest
 - **Cite only what is on disk.** Every document the spec cites is a path in
   the repository or an item of Knowledge: a review or plan that lived only in
   the conversation is gone for the implementer, the checker and the reader
-  after the spec is consolidated. Save it first, or write what the spec needs
+  after the spec is consolidated, and so is the brief. Save it first, or write what the spec needs
   from it into the spec.
 
 **Criteria.**
@@ -166,19 +187,37 @@ verify. `y` means the user said so in the conversation.
 `(new)`; where a new module goes is the implementer's call. Add a mermaid
 diagram when the path branches or fans out, or when stored data changes.
 
-**Knowledge** is one item per line: its kind, its exact name or path, and why
-this task needs it. Each kind is spelled so a reader without this conversation
-finds it:
+**Knowledge** holds the `implement` and `check` items the user confirmed, in
+the format of [knowledge.md](knowledge.md). What only the planning read is
+not in it.
 
-- `skill`: the name your skill list shows, `<plugin>:<skill>` for a plugin's
-  skill; for a skill absent from the list, the path of its `SKILL.md`.
-- `MCP server`: the name between `mcp__` and the next `__` in its tools.
-- `doc`: the path from the repository's root.
-- `vault note`: the note's full path, so the reader need not know where the
-  vault is.
+## Brief
 
-A vault note explains; it does not bind. What the task must obey from one
-becomes a criterion, a one-way door or an assumption.
+Under a page: what was settled, not how the conversation got there. `Decided`
+and `Rejected` hold only what the user said or accepted, since the spec
+writes those as confirmed. It is never committed.
+
+```markdown
+# Brief: <title>
+
+**Request:** "<the user's own words>"
+
+## Decided
+
+- <decision> — <the reason, when one was given>
+
+## Rejected
+
+- <approach> — <why the user rejected it>
+
+## Open
+
+- <decision still the user's> — <your recommendation>
+
+## Facts
+
+- <what the code or a tool showed> — `<file, or command that shows it>`
+```
 
 ## Template
 
@@ -251,10 +290,9 @@ from.>
 
 ## Knowledge
 
-Load each item before starting; the list is the minimum, and a skill's
-description may call for more.
+Load the items marked with your role, and no others.
 
-- <skill | MCP server | doc | vault note> `<exact name or path>` — <why this task needs it>
+- <skill | MCP server | doc | vault note> `<exact name or path>` [implement, check] — <what in this work uses it>
 ```
 
 ## Review brief

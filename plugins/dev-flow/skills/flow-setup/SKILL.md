@@ -1,6 +1,6 @@
 ---
 name: flow-setup
-description: Prepare this machine, and the project in the current directory, for the dev-flow skills - the knowledge vaults in ~/.claude/CLAUDE.md, their read permission, git, and a pointer to the project's docs in its CLAUDE.md. Shows each change and asks before writing; safe to run again.
+description: Prepare this machine, and the project in the current directory, for the dev-flow skills - the knowledge vaults in ~/.claude/CLAUDE.md, their read permission, git, a pointer to the project's docs in its CLAUDE.md, and docs/flow.md, the project's profile of what the flow loads and which commands judge a change. Shows each change and asks before writing; safe to run again.
 disable-model-invocation: true
 ---
 
@@ -113,9 +113,64 @@ something to write in it.
 - `docs/roadmap.md`: work decided and not yet specced, in order.
 - `docs/specs/<slug>/`: specs not yet consolidated, and their tickets. A
   consolidated spec is in git: `git log --grep="^Spec: <slug>$"`.
+- `docs/flow.md`: what the `flow-*` skills load here, and the commands that
+  judge a change. Only those skills need it.
 ```
 
 Done when the block is in the project's `CLAUDE.md`, or the user declined.
+
+### 5. The project's profile
+
+A machine may hold dozens of skills and servers, and a spec that chooses
+among all of them tends to load too much. `docs/flow.md` narrows the choice
+once: `/flow-spec` starts from it, and every gate and check takes its
+commands from it.
+
+- **Gate.** Find the commands for the full test suite, the type checker and
+  the linter in the CI configuration, the manifest and `CLAUDE.md`. Offer to
+  run each once, and write only what ran; one the project lacks is `none`.
+  Never install or invent one.
+- **Knowledge.** Read `../flow-spec/knowledge.md`, beside this skill's
+  folder. Look at what the project is made of (its languages, frameworks,
+  the external systems it talks to, its own docs) and rank by it what this
+  machine has installed. Here the question "what in this work uses it?" is
+  asked of the work this repository usually gets, and each row says `When`: a
+  row that fits every change is rare, and usually the language's style skill.
+  Show the table, what was left out and why, and write what the user accepts.
+
+When the file exists, show only what changed since: a row whose item is no
+longer installed, a command that no longer runs, a new skill that fits.
+Rows the user wrote stay.
+
+```markdown
+# Flow profile
+
+What the `flow-*` skills load in this repository, and the commands that judge
+a change. `/flow-setup` writes it, `/flow-spec` proposes rows; edit it freely.
+
+## Gate
+
+- Tests: `<command>`
+- Types: `<command>` | none
+- Lint: `<command>` | none
+
+## Knowledge
+
+| Item | Role | When |
+|---|---|---|
+| skill `<name>` | implement, check | <the change that uses it> |
+| doc `<path>` | plan | <the change that uses it> |
+
+## Left out
+
+| Item | Why |
+|---|---|
+| skill `<name>` | <why it is not proposed here> |
+```
+
+With no code yet, write nothing: there is nothing to rank by.
+
+Done when the file holds what the user accepted, or the user declined.
 
 ## Report
 

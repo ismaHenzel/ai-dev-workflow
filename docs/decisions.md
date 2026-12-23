@@ -1265,8 +1265,142 @@ checkout. The labels `fails at the base too` and `not run` in the report.
 `flow-tickets`' status line saying where `done` lands. In the conversation
 mode, seams chosen without asking. `dev-flow` goes to 0.6.0.
 
+## 2026-12-22 — the cost of the flow (topic 16, closed)
+
+Raised by the user after a run on another project: about 30% of its tokens
+went before Implement, each ticket re-read the same subjects, there were many reviews in between, and in a harness with many
+plugins the flow loaded more than the work needed. The user accepted every
+recommendation below, added that a spec and its tickets must rank what the
+harness offers and have the user approve it, and asked that the last check
+cover everything the spec and the tickets asked for.
+
+**Where the tokens go.** Reckoned from the figures of `url2kindle`'s ticket 02
+(`harness-notes.md`, Session transcripts and Cost), at Opus 5.5 list prices:
+about US$ 7 for its implementer, of which about 48% is the context read again on each of 82
+turns, 30% output and 22% cache writes. The skills it loaded are about 3%;
+all it was told to load, with the spec and the documents, about 17%. Its
+checker cost about half as much again, and found four bugs and a
+contradiction in the spec with the suite green. So reviewing pays and
+repeating it does not, and the size of a ticket weighs more than its list.
+Not known: what made up the user's 30%, since no transcript of it was read.
+
+**One check, when everything is built.** This reverses 2026-11-24 ("each
+ticket is checked before its merge") and the division of 2026-12-02 between
+the two scopes. The `whole` scope now finds, runs and judges the test of
+every criterion, goes through every ticket (nothing open, nothing its What to
+build promises missing, no criterion in no ticket), and reviews the whole
+diff; before, it only confirmed that each criterion had a test, because each
+ticket's check had judged it. mattpocock's `implement-spec` and tlc's
+verifier also review once. The price is that an error in one ticket is found
+after others are built on it, so a ticket may be marked
+`**Check:** before merge` when a later one relies on a door, a stored shape
+or a contract it sets. Rejected: no exception; a check per ticket with less
+in it, which still pays for a fresh agent each time.
+
+**Between tickets, a gate and no agent.** The main session runs the project's
+own tests, type checker and linter on the ticket, with the output sent to a
+file, and confirms that each criterion of its `Delivers` is in a trailer.
+This is not 2026-12-02's rejected script of the flow's own: the commands are
+the project's.
+
+**The spec records that it was checked.** `done` on a ticket now says only
+that its gate passed, so a `**Checked:** pass at <sha>, <date>` line under the
+spec's status says the rest. `flow-consolidate` asks before closing a spec
+without it, and `/flow-implement` on a spec already built and not checked goes
+straight to the check.
+
+**Tickets are cut at each verification point.** This reverses 2026-12-01's
+"criteria are grouped, not split, by default". Its reason, that a second
+implementer reads the same code again, is true and cheaper than one
+implementer re-reading a context of 200k tokens on every turn; and with no
+check per ticket, a cut no longer adds a review. Two groups are joined when
+neither can be verified alone or both are a few lines in the same functions,
+since starting an agent has a fixed cost. Still no token number, as the user
+decided then; "more than about six criteria" is only a sign to look again.
+
+**No ticket inherits the spec's list.** This reverses 2026-12-01. Each names
+its own items or says `None — <why>`. The spec's sentence "the list is the
+minimum, and a skill's description may call for more" is gone: with many
+plugins installed it asks for excess. An item beyond the list needs a
+criterion that needs it, and is reported.
+
+**Items carry a role and are ranked.** `plan`, `implement` and `check` say who
+loads an item; a `plan` item never reaches the spec's list. The ranking asks
+what in the work uses the item, whether the spec could say it in a sentence
+instead, whether another item already gives it, and what goes wrong without
+it; what is left is `needed` or `optional`. The user sees one table with a
+recommendation and what was left out, and a plain yes takes the needed. It
+lives in one file, `flow-spec/knowledge.md`, which `flow-setup` reads too.
+
+**A profile per project, `docs/flow.md`.** It holds the gate's commands, the
+items the project's work usually needs, each with its role and when, and what
+was left out so that it is not proposed again. `flow-setup` writes it from
+what the machine has installed, ranked against what the project is made of;
+`flow-spec` starts from it and proposes rows. It is a file of its own because
+`CLAUDE.md` reaches every session and sub-agent, and only the flow needs it.
+The spec's list stays what binds, so 2026-12-01's reason for keeping style
+skills out of a `CLAUDE.md` holds, and so does its rule that the plugin names
+no other plugin's skill: the names are written in the project.
+
+**An engine with a profile, rather than a closed plugin per kind of project.**
+The user asked whether a plugin that does one field end to end would serve
+better. What it would bring is knowledge chosen beforehand instead of by the
+model among everything installed, and the profile brings that. It would leave
+the re-read context and the repeated reviews as they were, and each copy of
+the flow would drift (2026-11-30, kept). A second flow is still justified by a
+different process. Not measured: the same spec run through both.
+
+**The planning starts light.** `/flow-spec` called at the end of a grill or an
+exploration writes `docs/specs/<slug>/brief.md` (the request in the user's
+words, decided, rejected, open, facts), suggests `/clear`, and stops; called
+again with the slug, it reads the brief as the conversation. The brief is
+never committed and goes when the spec is approved. It loads only `plan`
+items. It sits in `flow-spec` and not in the grill commands, so that any long
+conversation gets it and the copies stay as they are.
+
+**`flow-implement` is three files.** `SKILL.md` holds the modes, the gate and
+the check; `building.md` is all an implementer reads; `orchestrated.md` only
+the orchestrating session. 2026-12-19 left this for after the orchestrated
+mode had run, which it since has. An implementer used to read the whole
+skill, about 2,650 words, for the 1,000 that concern it.
+
+**Findings go to a fresh implementer,** in the orchestrated mode, not to the
+one that built the ticket: waking that one writes its whole context to the
+cache again (a sub-agent's cache lasts five minutes) and re-reads it on each
+turn, and a finding already carries its file and its fix. The re-check stays
+with the same checker, whose judgement is what is being closed.
+
+**Chosen while writing, not discussed; the user may reverse any.** At most
+three `implement` and two `check` items before each extra one is justified.
+`/flow-tickets` suggested past about ten criteria. The gate run once before
+the work, so that an old failure is not blamed on it. The checker reading the
+diff by parts and leaving lock files and fixtures at their `--stat` line. A
+ticket's Notes kept to a few lines and written only by the implementer, since
+`flow-tickets` had put planning notes there (Open, 2026-12-21). A skill's
+cache path written with `*` for the version. After a `spec` finding is
+decided, the other findings fixed as on `fail`. A spec written before roles
+still runs. `dev-flow` goes to 0.7.0.
+
 ## Open
 
+- 0.7.0 has run only on toy projects (2026-12-22, `claude -p` with Sonnet, in
+  copies of one repository of about 20 lines). Seen: a spec already built,
+  with three faults planted behind a green suite (a boundary no test covers,
+  a line a ticket promised and nobody wrote, a guard the second ticket undid
+  together with its test), had all three found by the whole check, fixed by
+  one fresh implementer and passed on the re-check. The orchestrated mode ran
+  two tickets from the start, one marked `before merge`, to a recorded pass,
+  with each implementer and checker loading only its ticket's items.
+  `/flow-spec` and `/flow-setup` each ranked this machine's skills, proposed
+  one, said what they left out and stopped. A grill, then `/flow-spec`, wrote
+  the brief and stopped. `/flow-tickets` joined three small criteria into one
+  ticket. Untested: all of it on a real project; whether it costs less there,
+  which is the point; how the whole check copes with a diff of dozens of
+  files; the ranking in a harness with many plugins; `/flow-spec` from a brief
+  to an approved spec; the gate failing; tickets in parallel.
+- Whether agent types of the flow's own, with fewer tools than
+  `general-purpose`, would start each sub-agent smaller in a large harness
+  (`harness-notes.md`, Cost). Not discussed with the user.
 - `flow-check`'s worktree at the base ran once in a real check (2026-12-21,
   `url2kindle`'s ticket 02): the checker made it detached in its scratch
   folder, ran `uv run` there to compare behaviour at the base and the tip,
@@ -1276,8 +1410,10 @@ mode, seams chosen without asking. `dev-flow` goes to 0.6.0.
 - Of the spec workflow's own skills, `flow-spec`, `flow-tickets`,
   `flow-implement` and `flow-check` have run in `url2kindle`: the first
   spec's tickets and checks on 2026-12-07 (session `528532f0`), and the
-  second spec, `portar-o-nucleo-do-wip`, from 2026-12-19 (below). No run of
-  `flow-setup` shows in the transcripts. `flow-consolidate` has run once,
+  second spec, `portar-o-nucleo-do-wip`, from 2026-12-19 (below). `flow-setup`
+  ran there on 2026-12-22 (0.7.0): it proposed three rows for `docs/flow.md`,
+  ran the suite before writing the command down, and wrote what the user
+  accepted. `flow-consolidate` has run once,
   without its commit (below). Mattpocock copies sit beside
   them, and the plugin is installed (2026-12-01). `sdd-workflow.md` still describes
   the mattpocock flow, and `content-map.md` still lists a project's
@@ -1298,9 +1434,9 @@ mode, seams chosen without asking. `dev-flow` goes to 0.6.0.
   `uv run pytest` and `pandoc --version`, so the test counts it wrote rest on
   the ticket notes.
 - `flow-implement`'s orchestrated mode has run twice, its tickets in
-  sequence (2026-12-07; 2026-12-21, below). Whether `SendMessage` reaches an
-  implementer that has already handed back was about to be seen on
-  2026-12-23, when the session sent ticket 02's findings to its implementer.
+  sequence (2026-12-07; 2026-12-21, below). `SendMessage` reaches a checker
+  that has already handed back: it re-checked and handed back again
+  (2026-12-22, two toy runs).
   Untested: whether the Agent tool's
   `isolation: "worktree"` applies to a `general-purpose` sub-agent (a summary
   of the docs tied it to forks); where a sub-agent's worktree goes and what
@@ -1336,7 +1472,8 @@ mode, seams chosen without asking. `dev-flow` goes to 0.6.0.
   2026-12-01 leans on it. On 2026-12-21 the ticket 02 implementer reached
   313k tokens without compacting, past the 304k at which the main session
   had compacted (`harness-notes.md`).
-- Seen in the 2026-12-21 run and not fixed. A knowledge item named by its
+- Seen in the 2026-12-21 run; all three changed on 2026-12-22, and none seen
+  since on a real project. A knowledge item named by its
   path in the plugin cache carries the plugin's version
   (`python-standard/0.2.0/`), so it breaks at the next version. `flow-tickets`
   wrote planning notes under a ticket's `## Notes`, the section

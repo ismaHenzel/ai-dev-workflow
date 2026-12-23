@@ -55,22 +55,26 @@ Also read and borrowed from; reference copies are in `docs/sources/`:
   decisions become ADRs, the shape that holds today goes to
   `docs/architecture.md`, deferred work to `docs/roadmap.md`, new terms to the
   glossary. Then the spec is deleted; git keeps it.
-- **The knowledge travels with every task.** The spec lists the skills, MCP
-  servers, docs and knowledge-vault notes the work needs. Every implementer
-  and checker sub-agent loads that list before starting, and the main session
+- **Each agent loads only what its part uses.** The spec ranks what the
+  harness has installed against the work (skills, MCP servers, docs,
+  knowledge-vault notes), recommends the few items that would change the
+  result, and you approve them. Each item says who loads it (planning,
+  implementing or checking), and each ticket names its own. A profile per
+  project, `docs/flow.md`, is where the ranking starts. The main session
   confirms the loads from the sub-agent's transcript, not from its account.
 - **A spec is as large as the work, and no larger.** A small change needs no
   spec. Every section of a spec may be `None — <why>`, and two specs are
   written only for two problems.
-- **Tickets only for very large work.** By default `/flow-implement` builds the
+- **Tickets only for large work.** By default `/flow-implement` builds the
   whole spec in one session, in a single shot, and after a compaction it
-  re-reads the spec and goes on. `/flow-tickets` cuts a spec only when its
-  criteria fall into groups that share no code, or when it is too large for
-  one session; a ticket ends where something other than the agent can verify
-  it, never at a token budget.
-- **A checker that did not write the code** verifies each criterion against a
-  test it reads (`flow-check`), and the user's approval is written into the
-  spec in the user's own words.
+  re-reads the spec and goes on. `/flow-tickets` cuts a long spec at each
+  point where something other than the agent can verify a behaviour, never at
+  a token budget.
+- **One check, at the end, by an agent that did not write the code.** It
+  verifies every criterion of every ticket against a test it reads
+  (`flow-check`). Between tickets only the project's own tests and tools
+  decide. The user's approval is written into the spec in the user's own
+  words.
 
 ## Install
 
@@ -89,8 +93,10 @@ Plan → Implement → Check, with Consolidate as the exit.
 
 **0. `/flow-setup`** (once per machine and per project). Points
 `~/.claude/CLAUDE.md` at the knowledge vaults, grants read permission on them,
-checks the project has git, and points the project's `CLAUDE.md` at its docs
-(glossary, ADRs, architecture, roadmap). Shows each change and asks before
+checks the project has git, points the project's `CLAUDE.md` at its docs
+(glossary, ADRs, architecture, roadmap), and writes `docs/flow.md`: the
+project's test, type and lint commands, and which of the installed skills,
+servers and docs its work usually needs. Shows each change and asks before
 writing.
 
 **1. Conversation.** Describe what you want. Optionally `/flow-grill` or
@@ -99,9 +105,13 @@ records the project's glossary as terms are settled.
 
 **2. `/flow-spec`**
 
+- After a long conversation, first writes what was settled to a short
+  `brief.md` and suggests `/clear`, so the planning does not re-read the whole
+  conversation on every turn.
 - Reads the code the change will touch.
 - Stops once and asks three things: where the tests will enter, what to load
-  (skills, docs, vault notes), and the decisions still open.
+  (a ranked table, with what was left out and why), and the decisions still
+  open.
 - Writes `docs/specs/<slug>/spec.md`: numbered criteria, decisions that are
   hard to reverse (one-way doors), what is out of scope, the plan (Shape) and
   the test seams.
@@ -111,8 +121,9 @@ records the project's glossary as terms are settled.
   approved, the spec gets `approved` with the user's words and is committed.
 
 **3. `/flow-tickets`** (large work only). Cuts the spec into tickets beside
-it. Each ticket delivers a group of criteria and names the tickets that block
-it. The user approves before they are committed.
+it. Each ticket delivers the smallest group of criteria that can be verified
+on its own, and names the tickets that block it and the knowledge it loads.
+The user approves before they are committed.
 
 **4. `/flow-implement`.** The mode depends on its argument:
 
@@ -133,17 +144,24 @@ In every mode:
   hard-to-reverse choice the spec did not hold, the same failure after two
   fixes, an outside blocker, or a ticket that overflows its context again.
 
-**5. Check** (automatic, at the end of `flow-implement`). A sub-agent that did
-not write the code runs `flow-check`:
+**5. Check** (automatic, once, when everything is built). Between tickets the
+main session only runs the project's tests and tools; a ticket gets a check of
+its own only when it is marked for one, because later tickets build on it. At
+the end, a sub-agent that did not write the code runs `flow-check` over all of
+it:
 
 - runs the project's own tests, linter and type checker, and tells a failure
   the change caused from one already there at the base;
-- matches each criterion to the test that proves it;
+- matches every criterion of the spec to the test that proves it, and judges
+  whether that test would fail if the criterion were false;
+- goes through every ticket: nothing left open, nothing promised and not
+  built, nothing a later ticket undid;
 - checks the one-way doors and the out-of-scope list;
 - reviews the diff with the review section of the style skills.
 
-On a fail, the main agent fixes and asks for a re-check. The user gets the
-criterion → test table at the end.
+On a fail, everything found is fixed in one pass and the same checker
+re-checks. The user gets the criterion → test table at the end, and the spec
+records the pass.
 
 On a pass, it suggests `/flow-consolidate` for when you accept the work.
 
@@ -174,7 +192,9 @@ them, and the per-ticket merges with them.
 
 - Written: `flow-setup`, `flow-spec`, `flow-tickets`, `flow-implement`,
   `flow-check`, `flow-consolidate`.
-- Used on one real project so far: a spec, two tickets and a consolidation.
+- Used on one real project so far, before 0.7.0: one spec delivered and
+  consolidated, a second in progress. 0.7.0 (one check at the end, knowledge by role, the
+  profile) has run only on toy projects.
 - Open: how a lesson from work that is never consolidated reaches the vault
   (topic 8); when a section of the architecture moves to a file of its own
   (topic 15). Evaluating the flow against other spec flows is topic 12 in

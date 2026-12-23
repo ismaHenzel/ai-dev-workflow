@@ -12,6 +12,8 @@ ai-dev-workflow/
     ├── .claude-plugin/plugin.json      # no dependencies
     └── skills/
         ├── flow-spec/ …                # flow-spec, flow-tickets, flow-implement: derived from mattpocock-skills (MIT), each with its LICENSE
+        │                               #   flow-spec/knowledge.md is also read by flow-setup, by its relative path
+        │                               #   flow-implement/building.md and orchestrated.md: each read only by who needs it
         ├── flow-check/, flow-consolidate/, flow-setup/   # written here; no LICENSE
         ├── flow-grill/, flow-grill-docs/                 # mattpocock's grill-me and grill-with-docs, renamed; with their LICENSE
         └── grilling/ …                 # four verbatim copies of mattpocock-skills, each with its LICENSE

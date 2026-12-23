@@ -56,23 +56,26 @@ Também foram lidos e aproveitados; as cópias de referência estão em
   difíceis de reverter viram ADRs, a forma que vale hoje vai para o
   `docs/architecture.md`, o trabalho adiado para o `docs/roadmap.md`, os termos
   novos para o glossário. Depois a spec é apagada; o git a guarda.
-- **O conhecimento vai junto com cada tarefa.** A spec lista as skills, os
-  servidores MCP, os docs e as notas do vault de conhecimento de que o
-  trabalho precisa. Todo sub-agente que implementa ou verifica carrega essa
-  lista antes de começar, e a sessão principal confere o carregamento pelo
-  transcript do sub-agente, não pelo relato dele.
+- **Cada agente carrega só o que a parte dele usa.** A spec compara o que o
+  harness tem instalado com o trabalho (skills, servidores MCP, docs, notas do
+  vault de conhecimento), recomenda os poucos itens que mudariam o resultado,
+  e você aprova. Cada item diz quem o carrega (planejamento, implementação ou
+  checagem), e cada ticket lista os seus. Um perfil por projeto,
+  `docs/flow.md`, é o ponto de partida. A sessão principal confere o
+  carregamento pelo transcript do sub-agente, não pelo relato dele.
 - **A spec tem o tamanho do trabalho, e não mais.** Uma mudança pequena não
   precisa de spec. Toda seção de uma spec pode ser `None — <por quê>`, e só
   se escrevem duas specs para dois problemas.
-- **Tickets só para trabalho muito grande.** Por padrão, o `/flow-implement`
+- **Tickets só para trabalho grande.** Por padrão, o `/flow-implement`
   constrói a spec inteira numa sessão, de uma vez só, e depois de uma
-  compactação relê a spec e segue. O `/flow-tickets` só corta uma spec quando
-  os critérios caem em grupos que não compartilham código, ou quando ela é
-  grande demais para uma sessão; um ticket termina onde algo além do agente
-  consegue verificá-lo, nunca num orçamento de tokens.
-- **Um agente que não escreveu o código** confere cada critério contra um
-  teste que ele lê (`flow-check`), e a aprovação do usuário fica escrita na
-  spec, com as palavras dele.
+  compactação relê a spec e segue. O `/flow-tickets` corta uma spec longa em
+  cada ponto onde algo além do agente consegue verificar um comportamento,
+  nunca num orçamento de tokens.
+- **Uma checagem só, no fim, por um agente que não escreveu o código.** Ele
+  confere cada critério de cada ticket contra um teste que ele lê
+  (`flow-check`). Entre um ticket e outro, só os testes e as ferramentas do
+  próprio projeto decidem. A aprovação do usuário fica escrita na spec, com as
+  palavras dele.
 
 ## Instalação
 
@@ -91,9 +94,11 @@ Planejar → Implementar → Checar, com Consolidar como saída.
 
 **0. `/flow-setup`** (uma vez por máquina e por projeto). Aponta os vaults de
 conhecimento no `~/.claude/CLAUDE.md`, dá permissão de leitura neles, confere
-se o projeto tem git e aponta o `CLAUDE.md` do projeto para os docs dele
-(glossário, ADRs, arquitetura, roadmap). Mostra cada mudança e pergunta antes
-de escrever.
+se o projeto tem git, aponta o `CLAUDE.md` do projeto para os docs dele
+(glossário, ADRs, arquitetura, roadmap) e escreve o `docs/flow.md`: os
+comandos de teste, tipos e lint do projeto, e quais das skills, servidores e
+docs instalados o trabalho dele costuma usar. Mostra cada mudança e pergunta
+antes de escrever.
 
 **1. Conversa.** Você descreve o que quer. Opcionalmente usa o `/flow-grill` ou
 o `/flow-grill-docs` para ser questionado até a ideia fechar; o segundo também
@@ -101,10 +106,13 @@ registra no glossário do projeto os termos que forem fechados.
 
 **2. `/flow-spec`**
 
+- Depois de uma conversa longa, primeiro escreve o que ficou decidido num
+  `brief.md` curto e sugere `/clear`, para o planejamento não reler a conversa
+  inteira a cada turno.
 - Lê o código que a mudança vai tocar.
 - Para uma única vez e pergunta três coisas: por onde os testes vão entrar, o
-  que carregar (skills, docs, notas do vault) e as decisões que ficaram em
-  aberto.
+  que carregar (uma tabela em ordem de relevância, com o que ficou de fora e
+  por quê) e as decisões que ficaram em aberto.
 - Escreve `docs/specs/<slug>/spec.md`: critérios numerados, decisões
   difíceis de reverter (*one-way doors*), o que está fora do escopo, o plano
   (*Shape*) e os pontos de entrada dos testes.
@@ -115,8 +123,9 @@ registra no glossário do projeto os termos que forem fechados.
   commit.
 
 **3. `/flow-tickets`** (só para trabalho grande). Corta a spec em tickets ao
-lado dela. Cada ticket entrega um grupo de critérios e diz de quais outros
-depende. O usuário aprova antes de virar commit.
+lado dela. Cada ticket entrega o menor grupo de critérios que dá para
+verificar sozinho, e diz de quais outros depende e que conhecimento carrega. O
+usuário aprova antes de virar commit.
 
 **4. `/flow-implement`.** O modo depende do argumento:
 
@@ -137,17 +146,24 @@ Em todos os modos:
   de reverter que a spec não previa, a mesma falha depois de duas correções,
   um bloqueio externo, ou um ticket que estourou o contexto de novo.
 
-**5. Checagem** (automática, no fim do `flow-implement`). Um sub-agente que
-não escreveu o código roda o `flow-check`:
+**5. Checagem** (automática, uma vez, quando tudo está construído). Entre um
+ticket e outro, a sessão principal só roda os testes e as ferramentas do
+projeto; um ticket só ganha checagem própria quando é marcado para isso, por
+ter outros construídos em cima dele. No fim, um sub-agente que não escreveu o
+código roda o `flow-check` sobre tudo:
 
 - roda os testes, o lint e o type check do próprio projeto, e separa uma
   falha que a mudança causou de uma que já existia na base;
-- confere cada critério contra o teste que o prova;
+- confere cada critério da spec contra o teste que o prova, e julga se esse
+  teste falharia caso o critério fosse falso;
+- passa por cada ticket: nada em aberto, nada prometido e não construído, nada
+  que um ticket posterior desfez;
 - confere as decisões difíceis de reverter e o fora do escopo;
 - revisa o diff com a seção de review das skills de estilo.
 
-Se ele reprova, o agente principal corrige e pede uma nova checagem. No fim, o
-usuário recebe a tabela critério → teste.
+Se ele reprova, tudo o que foi achado é corrigido de uma vez, e o mesmo
+sub-agente checa de novo. No fim, o usuário recebe a tabela critério → teste,
+e a spec registra a aprovação.
 
 Se a checagem aprova, ele sugere o `/flow-consolidate` para quando você
 aceitar o trabalho.
@@ -181,7 +197,9 @@ apaga os trailers, e os merges por ticket junto com eles.
 
 - Escritas: `flow-setup`, `flow-spec`, `flow-tickets`, `flow-implement`,
   `flow-check`, `flow-consolidate`.
-- Usado até agora num projeto real: uma spec, dois tickets e uma consolidação.
+- Usado até agora num projeto real, antes da 0.7.0: uma spec entregue e
+  consolidada, outra em andamento. A 0.7.0 (uma checagem só no fim, conhecimento por
+  papel, o perfil) só rodou em projetos de brinquedo.
 - Em aberto: como uma lição de trabalho que nunca é consolidado chega ao vault
   (tópico 8); quando uma seção da arquitetura ganha um arquivo próprio (tópico
   15). Avaliar o fluxo contra outros fluxos de spec é o tópico 12, no

@@ -44,7 +44,7 @@ Closed: 1, the shape of the loop; 2, what a spec contains (both in
 sections); 4, the mattpocock dependency (2026-11-25); 5, which knowledge the
 flow pulls (2026-12-01); 6, the check (2026-12-02); 7, consolidation and the
 `docs/` of a project (2026-12-13); 14, a setup for the flow's base files
-(2026-12-01).
+(2026-12-01); 16, the cost of the flow (2026-12-22).
 
 ## The workflow
 
@@ -56,17 +56,18 @@ approval line and the fresh review before the user sees it. So are tickets:
 how they are cut, their template, the criteria trailers in each commit, and
 the branches of the orchestrated mode; `flow-tickets` and `flow-implement`
 are written. So is the knowledge list: its format, how a brief carries it,
-how a load is confirmed and what a missing item does. So is the check:
-`flow-check`, run by a fresh checker sub-agent in every mode against the
-spec's binding sections, the project's own tools and the style skills in the
-list. So is consolidation: `flow-consolidate` moves what still holds of a
+how a load is confirmed and what a missing item does; since 2026-12-22 its
+items are ranked, carry a role and start from the project's profile,
+`docs/flow.md`. So is the check: `flow-check`, run once by a fresh checker
+sub-agent when everything is built, against the spec's binding sections, its
+tickets, the project's own tools and the style skills in the list. So is consolidation: `flow-consolidate` moves what still holds of a
 delivered spec into the project's ADRs, `docs/architecture.md`,
 `docs/roadmap.md`, glossary and `CLAUDE.md`, and deletes the spec, leaving git
 as its archive. `flow-setup` writes what the flow relies on outside the
 plugin, and each topic that closes adjusts it. Read both 2026-11-24 sections,
-the five 2026-12-01 sections, the 2026-12-02 section and the 2026-12-13
-section on the `docs/` of a project in `decisions.md` before any topic
-below.
+the five 2026-12-01 sections, the 2026-12-02 section, the 2026-12-13
+section on the `docs/` of a project and the 2026-12-22 section, which reverses
+parts of the earlier ones, in `decisions.md` before any topic below.
 
 ### 8. Where a lesson goes: repository, vault or skill
 
