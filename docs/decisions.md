@@ -1398,7 +1398,7 @@ question has to be the user's to decide, to fork the result, and to be one the
 model could well get wrong; each states what would be built otherwise. At most
 seven in round 1 and three after it, where the bar rises to "a wrong guess
 would make the user reject the result"; `deep` lifts all of it. The old one
-asked 27 questions in each of two runs, the new one 6 to 8 in four.
+asked 26 and 27 questions in two runs, the new one 6 to 9 in six.
 
 **What is not asked is shown and written down.** Each round lists the
 assumptions the user could want otherwise, for them to overrule by number. In
@@ -1432,8 +1432,9 @@ interview itself, in a format shared by the skills that read it
 `/flow-implement`, and `/flow-spec` only when the work does not fit one
 session, changes stored data or a contract others use, or needs the approval
 of someone who was not there. On the second task, which had all three, the spec
-cost US$ 2.77 more than the short path and gave the better program. Through the full flow, the same request cost
-US$ 5.06 and 19 minutes before any code: a spec of 51 criteria and 5,400
+cost US$ 2.77 more than the short path and gave the better program, in both
+blind reviews. Through the full flow, the same request cost
+US$ 5.06 and 18 minutes before any code: a spec of 51 criteria and 5,400
 words, and ten tickets, for a program one session built in 19 turns. A spec
 now aims for twenty criteria and 2,000 words.
 
@@ -1443,7 +1444,8 @@ every turn) came from a ticket of 82 turns. The implementers measured since
 took 8 to 19 turns; the smallest cost US$ 0.40, most of it reading what it
 needed to start, while re-reading the context through the whole build of the
 program cost US$ 0.33. A ticket is now as much as one session builds, some
-2,500 lines with tests; the verification point says where to cut, not when.
+3,000 lines with tests (2,700 were built with the context at 250k tokens and
+no compaction); the verification point says where to cut, not when.
 "More than ten criteria suggests tickets" goes for the same reason.
 
 **The check stops.** One checker went four rounds over a quoted statement
@@ -1472,7 +1474,17 @@ and takes half the time, and fails first on the same unstated rules every
 time. The interview is what fixes that; the rest buys tests, commits, a second
 reader and a record of what nobody chose. So the default is the short path,
 and the spec is for work with stored data, a contract or more than one
-session. Tickets remain for work no session holds, which was not measured.
+session. Two tickets on work one session holds gave the best program of all,
+for 40% more than building it whole and twice the time; what no session holds
+was not measured.
+
+**A missing test found by the second look goes to the report.** In that run it
+opened another round, on a test for a server stopped half-way through a
+request, after the race itself had been fixed.
+
+**The benchmark runs each session in a box.** Folders of their own were not
+isolation: two sessions that could not reproduce a complaint searched the
+neighbouring runs, and two wrote the same script name in `/tmp`.
 
 ## Open
 

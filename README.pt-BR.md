@@ -100,11 +100,11 @@ o mesmo modelo sem o plugin ([docs/benchmark.md](docs/benchmark.md)):
 | O trabalho | Caminho | Custo, contra não usar o plugin |
 |---|---|---|
 | Pequeno, ou cabe numa sessão | `/flow-grill`, depois `/flow-implement <slug>` | umas 2× |
-| Muda dados gravados ou um contrato que outros usam, ou outra pessoa aprova | `/flow-spec` (depois do `/flow-grill`, ou direto), depois `/flow-implement <slug>` | 2,5 a 3× |
-| Não cabe em nenhuma sessão | o mesmo, com `/flow-tickets` antes de construir | não medido |
+| Muda dados gravados ou um contrato que outros usam, ou outra pessoa aprova | `/flow-spec` (depois do `/flow-grill`, ou direto), depois `/flow-implement <slug>` | 2,5 a 3,5× |
+| Não cabe em nenhuma sessão | o mesmo, com `/flow-tickets` antes de construir | umas 4×, medido num trabalho menor |
 
-O que isso compra: 27 de 27 e 56 de 57 testes escondidos certos na primeira
-entrega, contra 22 e 47 sem o plugin. Para uma coisa rápida e só sua, pode não
+O que isso compra: 27 de 27 e 56 ou 57 de 57 testes escondidos certos na
+primeira entrega, contra 22 e 47 sem o plugin. Para uma coisa rápida e só sua, pode não
 valer a pena.
 
 **0. `/flow-setup`** (uma vez por máquina e por projeto). Aponta os vaults de
@@ -221,8 +221,8 @@ apaga os trailers, e os merges por ticket junto com eles.
 - Usado num projeto real: uma spec entregue e consolidada, e uma segunda
   entregue com a 0.7.0, com a checagem final.
 - Medido em dois programas contra o mesmo modelo sem o plugin, com um usuário
-  simulado: [docs/benchmark.md](docs/benchmark.md). Os tickets não foram
-  medidos.
+  simulado: [docs/benchmark.md](docs/benchmark.md). Trabalho que não cabe
+  numa sessão não foi medido.
 - Em aberto: como uma lição de trabalho que nunca é consolidado chega ao vault
   (tópico 8); quando uma seção da arquitetura ganha um arquivo próprio (tópico
   15). Avaliar o fluxo contra outros fluxos de spec é o tópico 12, no

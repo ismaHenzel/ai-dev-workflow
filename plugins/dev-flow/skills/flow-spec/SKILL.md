@@ -125,7 +125,7 @@ data or a contract someone consumes; each knowledge item marked
 `(not found)`; each row this spec would add to `docs/flow.md`, when it
 exists: an item the user accepted that other work here would use too, or one
 they turned down for the whole project. Say which command comes next:
-`/flow-implement`, unless the work will not fit one session (some 2,500 lines
+`/flow-implement`, unless the work will not fit one session (some 3,000 lines
 with its tests) or has parts to build at the same time; then `/flow-tickets`.
 The number of criteria does not decide it: fifty small ones may be one
 session's work. Then stop: this is the user's one stop before

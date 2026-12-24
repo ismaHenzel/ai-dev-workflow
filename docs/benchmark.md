@@ -1,6 +1,6 @@
 # What the flow costs and what it buys
 
-Measured on 2026-12-23 with Opus 5.6 (effort `high`), Claude Code 2.1.x and the
+Measured on 2026-12-23 and 24 with Opus 5.6 (effort `high`), Claude Code 2.1.x and the
 user's own style skills installed in every run, plugin or not. The scripts and
 how to repeat it: `tools/bench/README.md`. What was changed because of it:
 `decisions.md`, 2026-12-23.
@@ -19,6 +19,12 @@ that failed at once, in plain words, until all pass.
   budgets, an HTTP server with login. 57 checks: 27 that nothing old broke, 6 of
   the request, 24 on 17 unstated rules.
 
+The runs up to `cs2` shared one machine without a wall between them. An audit
+of every transcript found that no session saw another's work before its first
+delivery; two looked into neighbouring runs afterwards, while hunting for a
+complaint they could not reproduce (the short and the spec path of task 2, in
+their rework round). Since then each session runs in a box of its own.
+
 Cost is at list prices, sub-agents included. "User" is an estimate, not a
 measurement: reading at 200 words a minute, typing at 40, 20 seconds a
 question, 10 minutes to try the first delivery and 5 for each later one.
@@ -32,9 +38,10 @@ how each project was made.
 | No plugin, two runs | 22 and 22 of 27 | 1 round | 2.86, 2.76 | 10, 10 | 22 | 8.0, 7.3 |
 | Short: `/flow-grill`, `/flow-implement` | 27 | none | 5.32 | 20 | 23 | 6.8 (1) |
 | The same, before the check was given limits | 27 | none | 9.67 | 21 | 29 | 8.3 (2) |
-| Straight to `/flow-spec`, `/flow-implement` | 25 (3) | 1 round | 8.24 | 30 | 30 | 8.5 |
+| Straight to `/flow-spec`, `/flow-implement` | 27 | none | 9.95 (5) | 29 | 28 | |
+| The same, before it showed its assumptions | 25 (3) | 1 round | 8.24 | 30 | 30 | 8.5 |
 | The old grill, then "build it" in the same session, two runs | 26 and 27 | (4) | 2.97, 3.11 | 11, 12 | (4) | 6.8 (1, 2) |
-| Grill, spec, tickets | not built | | 5.06 before any code | 19 | | |
+| Grill, spec, tickets | not built | | 5.06 before any code | 18 | | |
 
 1. Both have the same defect, marked high: an old expense entered after
    somebody moved out leaves them out. The user's answer could be read both
@@ -45,23 +52,35 @@ how each project was made.
 2. From a first review, with other projects beside it, where the runs without
    the plugin got 8.0 and 8.1. Marks compare only within a review.
 3. The spec did not show what it was assuming before being written, so two
-   rules never came up. It does now; run again to that point, all five rules it
-   had wrong were corrected in the user's first answer.
+   rules never came up.
 4. Stopped at the delivery: no complaint round, no time for trying it.
+5. The usage limit cut it in half, and going on four hours later wrote the
+   whole context to the cache again: some US$ 1.70 of it. The time leaves the
+   wait out.
 
 ## Task 2
 
 | Path | Right at first delivery | Unstated rules | Rework | Cost (US$) | Claude (min) | User (min) | Review |
 |---|---|---|---|---|---|---|---|
-| No plugin, two runs | 47 and 47 of 57 | 15 of 24 | 2 rounds | 4.82, 4.52 | 20, 16 | 30 | 7.4 |
-| Short: `/flow-grill`, `/flow-implement` | 56 | 23 | 1 small | 8.69 | 30 | 32 | 7.9 |
-| Straight to `/flow-spec`, `/flow-implement` | 56 | 23 | 1 small | 11.46 | 40 | 34 | 8.3 |
+| No plugin, two runs | 47 and 47 of 57 | 15 of 24 | 2 rounds | 4.82, 4.52 | 20, 16 | 30 | 7.4, 7.5 |
+| Short: `/flow-grill`, `/flow-implement`, two runs | 56 and 56 | 23 | 1 small | 8.69, 8.28 | 30, 28 | 32, 30 | 7.9, 8.0 |
+| Straight to `/flow-spec`, `/flow-implement` | 57 | 24 | none | 13.39 | 51 | 27 | 8.3 |
+| The same, before it showed its assumptions | 56 | 23 | 1 small | 11.46 | 40 | 34 | 8.3 |
+| Grill, spec, two tickets, orchestrated | 57 | 24 | none | 18.68 | 110 | 40 | 8.8 |
 
-The reviewer ran each server under 120 simultaneous failed logins: the one
-built from the spec answered them all, and the other two locked the database
-and failed other people's requests. The one without the plugin was also the
-only one to migrate the database without a copy. The grill, asked which path to
-take, chose the spec for this task and the brief for the first.
+Two reviews, each of one run per path, put the paths in the same order. What
+they found apart: both programs without the plugin migrated the database
+without a copy, and no other did. Under simultaneous failed logins, which lock
+the database, one built from a spec answered 120; the other spec and the
+tickets held 40 and failed at 120; one short run and one without the plugin
+failed at 40, the others at 120. The grill, asked which path to take, chose
+the spec for this task every time and the brief for the first.
+
+**Tickets, on work one session holds, cost more and gained little.** Cutting,
+orchestrating and building two tickets came to US$ 8.54, against US$ 6.11 for
+the same work built whole. The last hour of that run went into what happens
+when the server is stopped with a request half-way: a real race, which made
+the suite fail at random, and then a second round for its tests alone.
 
 ## What each project was left with
 
@@ -84,21 +103,29 @@ Types and lint came out alike, with or without the plugin.
   places every time.** Both runs of each task failed the same checks: rules it
   settled alone, most of them named only in its closing message or in the
   README.
-- **The spec earned its price on the task with a server and stored data,** not
-  on the first one.
+- **More of the flow, a better program, each step for less gain.** On task 2
+  the short path took the first delivery from 47 to 56, the spec to 57, and the
+  marks rose by about half a point a step.
 - **The plugin costs about twice as much** as no plugin on both tasks by the
-  short path, two and a half to three times by the spec.
+  short path, two and a half to three and a half times by the spec, four times
+  with tickets.
 
 ## What it does not say
 
-- One to two runs a path, two tasks, one kind of program. The runs without the
-  plugin were alike to the check; nothing says the others would be.
+- One to two runs a path, two tasks, one kind of program. Pairs came out alike:
+  both without the plugin failed the same checks in each task, and both short
+  runs of task 2 failed the same one.
 - The simulated user already knows what they want and tries everything at
   once. A person thinks while being asked, which speaks for the interview and
   the spec, and finds a wrong rule weeks later, which speaks against finding
   it by trying.
+- In task 1 the script dropped one answer: both runs without the plugin had
+  offered to list and delete the fixed expenses, the user accepted, and the
+  complaints were sent instead. The reviewer counted the missing commands
+  against them.
 - The user's style skills were on in every run, so "no plugin" is not a bare
   Claude Code.
-- Tickets were not measured to the end, nor a work too large for one session.
-- The check's last limits ran on two builds; the last wording of the grill and
-  of the spec's first message, only on the interviews.
+- A work too large for one session, which is what tickets are for.
+- The last limit on the check (a missing test found by the second look goes to
+  the report) and the larger size for suggesting tickets came from the last run
+  and have not run.

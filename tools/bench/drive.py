@@ -11,9 +11,21 @@ SHEET = (B / f"hidden/sheet{S2}.md").read_text(); REQ = (B / f"request{S2}.md").
 MODEL = os.environ.get("BENCH_MODEL", "opus")
 LOG.parent.mkdir(parents=True, exist_ok=True)
 
-def call(args, cwd, msg):
+def box():
+    """What a session may see: its own run and the plugin. Not the other runs, the checks, other transcripts or a shared /tmp.
+    BENCH_HIDE adds folders, separated by ':', such as notes about the benchmark that a session could read."""
+    projects = Path.home() / ".claude/projects"; own = projects / re.sub(r"[^A-Za-z0-9]", "-", str(PROJ))
+    (RUN / "tmp").mkdir(parents=True, exist_ok=True); own.mkdir(parents=True, exist_ok=True)
+    a = ["bwrap", "--dev-bind", "/", "/", "--unshare-pid", "--proc", "/proc", "--die-with-parent", "--tmpfs", str(N), "--bind", str(RUN), str(RUN), "--bind", str(RUN / "tmp"), "/tmp", "--tmpfs", str(projects), "--bind", str(own), str(own)]
+    for repo in {REPO, PLUG or REPO}:
+        for d in ("tools", "docs"): a += ["--tmpfs", str(repo / d)] if (repo / d).is_dir() else []
+        a += ["--tmpfs", str(repo / ".git")] if (repo / ".git").is_dir() else []
+    for d in filter(None, os.environ.get("BENCH_HIDE", "").split(":")): a += ["--tmpfs", d]
+    return a
+
+def call(args, cwd, msg, boxed=False):
     for attempt in range(40):
-        t = time.time(); r = subprocess.run(["claude", "-p", msg, "--output-format", "json", *args], cwd=cwd, capture_output=True, text=True, stdin=subprocess.DEVNULL, env={**os.environ, "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS": "0"})
+        t = time.time(); r = subprocess.run([*(box() if boxed else []), "claude", "-p", msg, "--output-format", "json", *args], cwd=cwd, capture_output=True, text=True, stdin=subprocess.DEVNULL, env={**os.environ, "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS": "0"})
         try: d = json.loads(r.stdout)
         except ValueError: d = {"is_error": True, "result": (r.stdout + r.stderr)[-500:]}
         d["wall"] = time.time() - t
@@ -34,7 +46,7 @@ class Session:
         a = ["--permission-mode", "auto", "--model", MODEL, "--settings", json.dumps({"enabledPlugins": {"dev-flow@ai-dev-workflow": False}})]
         if PLUG: a += ["--plugin-dir", str(PLUG / "plugins/dev-flow")]
         a += ["--resume", self.id] if self.n else ["--session-id", self.id]
-        d = call(a, PROJ, msg); self.n += 1
+        d = call(a, PROJ, msg, boxed=True); self.n += 1
         log(phase=self.phase, session=self.id, kind=kind, msg=msg, result=d.get("result"), error=d.get("is_error"), wall=d["wall"], duration_ms=d.get("duration_ms"), api_ms=d.get("duration_api_ms"), cost=d.get("total_cost_usd"), turns=d.get("num_turns"), usage=d.get("usage"), models=d.get("modelUsage"), denials=d.get("permission_denials"))
         print(f"[{self.phase}] {d['wall']:.0f}s ${d.get('total_cost_usd') or 0:.2f} {str(d.get('result'))[-200:]!r}", flush=True)
         if d.get("is_error"): raise SystemExit("session error: " + str(d.get("result"))[:300])
@@ -118,8 +130,8 @@ def main():
         if ARM.startswith("full"):
             p = Session("spec"); approved = lambda: "approved" in next((l for l in (spec_dir() / "spec.md").read_text().splitlines() if "**Status:**" in l), "") if spec_dir() and (spec_dir() / "spec.md").exists() else False
             u, _ = talk(p, f"/dev-flow:flow-spec {slug}", "command", lambda u, o: approved()); slug = spec_dir().name
-            if "flow-tickets" in (u["next_command"] or ""):
-                k = Session("tickets"); talk(k, f"/dev-flow:flow-tickets {slug}", "command", lambda u, o: u["kind"] in ("suggests_next", "delivered") and list(spec_dir().glob("0*.md")))
+            if "flow-tickets" in (u["next_command"] or "") or os.environ.get("TICKETS"):
+                k = Session("tickets"); talk(k, f"/dev-flow:flow-tickets {slug}", "command", lambda u, o: u["kind"] in ("suggests_next", "delivered"))
         s = Session("build"); talk(s, f"/dev-flow:flow-implement {slug}", "command", lambda u, o: u["kind"] in ("delivered", "suggests_next"))
     n = rework(s); log(phase="end", total=time.time() - t0, rework=n); print("END rework rounds", n, flush=True)
 main()

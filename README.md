@@ -99,11 +99,11 @@ the same model without the plugin ([docs/benchmark.md](docs/benchmark.md)):
 | The work | Path | Cost, against no plugin |
 |---|---|---|
 | Small, or fits one session | `/flow-grill`, then `/flow-implement <slug>` | about 2× |
-| Changes stored data or a contract others use, or somebody else approves it | `/flow-spec` (after `/flow-grill`, or straight), then `/flow-implement <slug>` | 2.5 to 3× |
-| No single session holds it | the same, with `/flow-tickets` before building | not measured |
+| Changes stored data or a contract others use, or somebody else approves it | `/flow-spec` (after `/flow-grill`, or straight), then `/flow-implement <slug>` | 2.5 to 3.5× |
+| No single session holds it | the same, with `/flow-tickets` before building | about 4×, measured on smaller work |
 
-What it buys: 27 of 27 and 56 of 57 hidden checks right at the first delivery,
-where no plugin got 22 and 47. A quick thing of your own may not be worth it.
+What it buys: 27 of 27 and 56 or 57 of 57 hidden checks right at the first
+delivery, where no plugin got 22 and 47. A quick thing of your own may not be worth it.
 
 **0. `/flow-setup`** (once per machine and per project). Points
 `~/.claude/CLAUDE.md` at the knowledge vaults, grants read permission on them,
@@ -215,7 +215,8 @@ them, and the per-ticket merges with them.
 - Used on one real project: one spec delivered and consolidated, a second
   delivered with 0.7.0, its last check included.
 - Measured on two programs against no plugin, with a simulated user:
-  [docs/benchmark.md](docs/benchmark.md). Tickets were not measured.
+  [docs/benchmark.md](docs/benchmark.md). Work too large for one session was
+  not measured.
 - Open: how a lesson from work that is never consolidated reaches the vault
   (topic 8); when a section of the architecture moves to a file of its own
   (topic 15). Evaluating the flow against other spec flows is topic 12 in

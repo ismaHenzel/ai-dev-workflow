@@ -23,7 +23,7 @@ TASK=2 python3 tools/bench/drive.py specd c1                  # task 2
 
 Arms: `plain` (no plugin), `light` (`/flow-grill`, then `/flow-implement`),
 `specd` (`/flow-spec`, then `/flow-implement`), `full` (grill, spec, and
-tickets when suggested), `spec` (a spec from the interview of
+tickets when suggested, or always with `TICKETS=1`), `spec` (a spec from the interview of
 `START_FROM=<run>`), `grill` (the interview alone). `PLUGIN_REPO=<checkout>` runs
 another version of the plugin.
 
@@ -34,5 +34,8 @@ another version of the plugin.
 - **Task 2 needs `hidden/base/`,** the program its data was made with: a
   project task 1 produced that passes 27/27, without `.git` and `.venv`. It is
   not committed.
-- **Keep the sheets and the checks out of a session's reach:** read the
-  transcripts for `hidden/` before trusting a run.
+- **Each session runs in a box** (`bwrap`): its own run, its own `/tmp`, the
+  plugin, and neither the other runs nor the checks. A session that cannot
+  explain a complaint searches the whole machine. Notes about the benchmark
+  that it could read, such as a knowledge vault's, go in `BENCH_HIDE`.
+- **Read the transcripts** for the names of other runs before trusting one.

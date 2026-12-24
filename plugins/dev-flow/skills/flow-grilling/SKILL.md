@@ -104,7 +104,7 @@ worth a look, and the brief's path. An assumption they overrule moves to
 `Decided`. Build nothing: suggest `/clear` and then one command, saying why:
 
 - **`/flow-implement <slug>`, by default.** The brief is enough for what one
-  session builds, up to a small program or some 2,500 lines with its tests.
+  session builds, up to a small program or some 3,000 lines with its tests.
   Many rules crossing are not a reason for a spec: the brief holds them.
 - **`/flow-spec <slug>`** when the work will not fit one session, when it
   changes stored data or a contract others already use, or when someone who

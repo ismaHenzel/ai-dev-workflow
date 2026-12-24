@@ -112,10 +112,11 @@ checker reads it as it reads any document the code must match.
   Otherwise launch a fresh checker, once, with the fix-check brief below: the
   first one's cache has expired by then, and waking it costs more than the
   whole second look.
-- **There is no third look.** What the second one still finds: fix it, run the
-  gate, and name it in the report as fixed and not checked again. Stop for the
-  user only over a criterion that does not hold after two fixes, or data that
-  would be lost.
+- **There is no third look.** Of what the second one still finds, fix a `bug`
+  or a `risk`, run the gate, and name it in the report as fixed and not
+  checked again; an `untested` or a `standard` goes to the report as it is, for
+  the user to weigh. Stop for the user only over a criterion that does not hold
+  after two fixes, or data that would be lost.
 - `stopped` with a `spec` finding: stop for the user with each one. Once the
   user has decided and the spec says so, the other findings are fixed as on
   `fail`.

@@ -30,7 +30,7 @@ Done when you can say, for every criterion, which modules it passes through.
   the spec, its ticket, its skills and the code, some 50,000 tokens, before
   writing a line; a session that already holds the code writes the next
   criterion for little. So a ticket is as much as one session builds without
-  its context being compacted: some 2,500 lines, tests included.
+  its context being compacted: some 3,000 lines, tests included.
 - **One ticket's worth of work needs no ticket.** Say so, suggest
   `/flow-implement <slug>`, and stop.
 - **Cut for one of three reasons:** the work does not fit one session; two
