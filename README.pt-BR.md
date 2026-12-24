@@ -94,18 +94,22 @@ num repositório separado, `dev-standards`, ainda não público.
 
 Planejar → Implementar → Checar, com Consolidar como saída.
 
-**Qual caminho usar.** Medido em dois programas, com um usuário simulado, contra
-o mesmo modelo sem o plugin ([docs/benchmark.md](docs/benchmark.md)):
+**Qual caminho usar.**
 
-| O trabalho | Caminho | Custo, contra não usar o plugin |
-|---|---|---|
-| Pequeno, ou cabe numa sessão | `/flow-grill`, depois `/flow-implement <slug>` | umas 2× |
-| Muda dados gravados ou um contrato que outros usam, ou outra pessoa aprova | `/flow-spec` (depois do `/flow-grill`, ou direto), depois `/flow-implement <slug>` | 2,5 a 3,5× |
-| Não cabe em nenhuma sessão | o mesmo, com `/flow-tickets` antes de construir | umas 4×, medido num trabalho menor |
+| O trabalho | Caminho |
+|---|---|
+| Cabe numa sessão, e quem aprova é você | `/flow-grill`, e um sim para o plano dele |
+| Alguém de fora da conversa aprova, constrói ou confere | `/flow-spec`, depois do `/flow-grill` ou direto |
+| Não cabe em nenhuma sessão (acima de umas 5.000 linhas novas, com testes) | o mesmo, depois `/flow-tickets` e `/flow-implement <slug>` |
 
-O que isso compra: 27 de 27 e 56 ou 57 de 57 testes escondidos certos na
-primeira entrega, contra 22 e 47 sem o plugin. Para uma coisa rápida e só sua, pode não
-valer a pena.
+**Tente antes o plan mode do próprio Claude Code.** No maior dos dois programas
+medidos, que cabia numa sessão, o plan mode acertou 57 de 57 testes escondidos
+na primeira entrega, nas quatro execuções, por US$ 1,25 a 6. Os caminhos deste
+plugin até a 0.8 acertaram 56 ou 57 por US$ 5 a 19; sem plugin, foram 47 a 49
+por US$ 1,40 a 5. O que o plugin acrescentou ali foi documentação, e não acerto.
+A 0.9.0 é a resposta a isso: uma conversa só, da entrevista ao código, sem
+resumo escrito, sem sessão nova e sem segundo agente, a não ser que algo peça.
+Ela ainda não foi medida ([docs/benchmark.md](docs/benchmark.md)).
 
 **0. `/flow-setup`** (uma vez por máquina e por projeto). Aponta os vaults de
 conhecimento no `~/.claude/CLAUDE.md`, dá permissão de leitura neles, confere
@@ -120,14 +124,15 @@ o `/flow-grill-docs` para ser questionado; o segundo também registra o
 glossário do projeto. São até sete perguntas na primeira rodada e, depois, só
 as que fariam você rejeitar o resultado se o palpite saísse errado; com `deep`,
 ele pergunta toda decisão em aberto. Tudo o que é suposto em vez de perguntado
-aparece para você corrigir e fica escrito em `docs/specs/<slug>/brief.md`. Uma
-mudança pequena pode ir direto dali para o `/flow-implement <slug>`.
+aparece para você corrigir. No fim vem um plano de uma página: as regras, o que
+cada comando ou tela aceita e recusa, o que acontece com os dados que já
+existem. Com o seu sim, ele é construído ali mesmo, na mesma conversa, com os
+testes primeiro e uma releitura rigorosa do próprio autor no fim. O resumo em
+`docs/specs/<slug>/brief.md` só é escrito quando você quer construir depois.
 
 **2. `/flow-spec`**
 
-- Depois de uma conversa longa, primeiro escreve o que ficou decidido num
-  `brief.md` curto e sugere `/clear`, para o planejamento não reler a conversa
-  inteira a cada turno.
+- Continua na conversa que decidiu o trabalho, sem perguntar de novo.
 - Lê o código que a mudança vai tocar.
 - Para uma única vez, com as decisões que ficaram em aberto, o que está supondo
   em vez de perguntar, por onde os testes vão entrar e o que carregar (uma
@@ -135,11 +140,12 @@ mudança pequena pode ir direto dali para o `/flow-implement <slug>`.
 - Escreve `docs/specs/<slug>/spec.md`: critérios numerados, decisões
   difíceis de reverter (*one-way doors*), o que está fora do escopo, o plano
   (*Shape*) e os pontos de entrada dos testes.
-- Um sub-agente sem contexto revisa a spec, e o agente principal resolve o
-  que ele apontou.
+- Relê a spec uma vez, como quem não estava na conversa. Um sub-agente sem
+  contexto faz isso no lugar dele quando o trabalho vai virar tickets ou ser
+  construído por outra pessoa.
 - Para de novo e mostra a spec. Esse é o ponto de aprovação do usuário:
-  aprovada, a spec ganha `approved` com as palavras do usuário e vai para um
-  commit.
+  aprovada, a spec ganha `approved` com as palavras do usuário, vai para um
+  commit e é construída na mesma conversa, a não ser que precise de tickets.
 
 **3. `/flow-tickets`** (só para trabalho grande). Corta a spec em tickets ao
 lado dela. Cada ticket é o tanto que uma sessão constrói, termina onde dá para
@@ -148,7 +154,8 @@ conhecimento carrega. O usuário aprova antes de virar commit.
 
 **4. `/flow-implement`.** O modo depende do argumento:
 
-- sem nada, ou o slug de um brief: implementa o que a conversa decidiu;
+- sem nada, numa conversa com um plano aprovado: constrói ali mesmo;
+- o slug de um brief: constrói o que ele diz, numa sessão nova;
 - uma spec sem tickets: faz tudo nesta sessão;
 - uma spec e um ticket: faz só aquele ticket;
 - uma spec com tickets: modo orquestrado, com um sub-agente por ticket em
@@ -165,8 +172,10 @@ Em todos os modos:
   de reverter que a spec não previa, a mesma falha depois de duas correções,
   um bloqueio externo, ou um ticket que estourou o contexto de novo.
 
-**5. Checagem** (automática, uma vez, quando tudo está construído). Entre um
-ticket e outro, a sessão principal só roda os testes e as ferramentas do
+**5. Checagem** (uma vez, quando tudo está construído). O que foi planejado e
+construído numa conversa só é relido inteiro pelo próprio autor, que oferece
+esta checagem apenas onde um erro sairia caro; nos outros modos ela é
+automática. Entre um ticket e outro, a sessão principal só roda os testes e as ferramentas do
 projeto; um ticket só ganha checagem própria quando é marcado para isso, por
 ter outros construídos em cima dele. No fim, um sub-agente que não escreveu o
 código roda o `flow-check` sobre tudo:
@@ -220,9 +229,9 @@ apaga os trailers, e os merges por ticket junto com eles.
   `flow-check`, `flow-consolidate`.
 - Usado num projeto real: uma spec entregue e consolidada, e uma segunda
   entregue com a 0.7.0, com a checagem final.
-- Medido em dois programas contra o mesmo modelo sem o plugin, com um usuário
-  simulado: [docs/benchmark.md](docs/benchmark.md). Trabalho que não cabe
-  numa sessão não foi medido.
+- Medido até a 0.8.1 em dois programas, com um usuário simulado, contra não usar
+  plugin e contra o plan mode: [docs/benchmark.md](docs/benchmark.md). A 0.9.0
+  e o trabalho que não cabe numa sessão não foram medidos.
 - Em aberto: como uma lição de trabalho que nunca é consolidado chega ao vault
   (tópico 8); quando uma seção da arquitetura ganha um arquivo próprio (tópico
   15). Avaliar o fluxo contra outros fluxos de spec é o tópico 12, no

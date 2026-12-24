@@ -1,7 +1,7 @@
 # Building
 
-How work is built, by the session of `/flow-implement` and by each
-implementer sub-agent.
+How work is built from a file, by a session of `/flow-implement` that was not
+in the planning, and by each implementer sub-agent.
 
 - **Load the knowledge first, and only it:** an implementer sub-agent, the
   list in its brief; otherwise the items marked `implement` in the ticket's

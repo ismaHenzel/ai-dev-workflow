@@ -88,24 +88,48 @@ accepts your recommendation. If you cannot
 write the "Otherwise", the question has not earned its place.
 
 Under 📝 go only the new assumptions the user could plausibly want otherwise,
-one line each, the likeliest to be overruled first. The rest go straight to
-the file.
+one line each, the likeliest to be overruled first. The rest wait for the plan.
 
-## Close
+## The plan
 
-Once no question passes, write the brief, `docs/specs/<slug>/brief.md`, in the
-format of [../flow-spec/brief.md](../flow-spec/brief.md): what was decided,
-rejected and left open, and every assumption, including the ones too small to
-show. The slug is the title in kebab-case. Outside a repository, ask where to
-save it.
+Once no question passes, show the plan in the conversation and wait. It is
+where the user corrects what nobody asked about: people do not list the rules
+they forgot, but they recognise a wrong one when they read it. So write what
+will happen, concretely enough to be wrong.
 
-Then tell the user, in a few lines: what will be built, the assumptions most
-worth a look, and the brief's path. An assumption they overrule moves to
-`Decided`. Build nothing: suggest `/clear` and then one command, saying why:
+- **What you get:** two or three lines, in the user's words.
+- **Rules:** one line each, those decided and those assumed (`A1`, `A2`...),
+  with a value or an example where one could be misread.
+- **What goes in and what comes back:** for each command, route, screen or
+  file that is new or changes: what it accepts, what it answers, and what it
+  refuses, with the message or status. Cover what the request leaves out: a
+  field it does not name, one person acting for another, somebody who lost
+  access, the same thing sent twice, two at the same time.
+- **What exists today:** what happens to stored data and to whoever already
+  uses this, and the way back.
+- **Where:** the modules touched or new, in a line each, and where the tests
+  enter.
+- **Left out.**
 
-- **`/flow-implement <slug>`, by default.** The brief is enough for what one
-  session builds, up to a small program or some 3,000 lines with its tests.
-  Many rules crossing are not a reason for a spec: the brief holds them.
-- **`/flow-spec <slug>`** when the work will not fit one session, when it
-  changes stored data or a contract others already use, or when someone who
-  was not here has to approve or check it.
+Aim for 900 words and stop at 1,200; a small change takes ten lines. Leave out
+what only a programmer would notice.
+
+End by asking for corrections by number, or a yes. After a correction show
+only the lines that changed, and what else they change, never the plan again.
+
+## Then build it here
+
+On the yes, read [../flow-implement/here.md](../flow-implement/here.md) and
+build in this conversation. It already holds the code you read and what the
+user said; a fresh session would pay to learn both again. Do not write a brief
+or suggest `/clear`.
+
+Go another way only when one of these holds, and say which:
+
+- **The user wants only the plan,** or will build later: write
+  `docs/specs/<slug>/brief.md` in the format of
+  [../flow-spec/brief.md](../flow-spec/brief.md) and stop there. The slug is
+  the title in kebab-case. `/flow-implement <slug>` builds from it.
+- **Somebody who is not here has to approve it or build it, or no session
+  holds it** (past some 5,000 new lines with tests, enough for two tickets):
+  suggest `/flow-spec`, in this same conversation.

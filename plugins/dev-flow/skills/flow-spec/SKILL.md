@@ -1,6 +1,6 @@
 ---
 name: flow-spec
-description: Turn the current conversation into a spec at docs/specs/<slug>/spec.md, reviewed by a fresh sub-agent, for the user to approve before /flow-implement.
+description: Write a short spec at docs/specs/<slug>/spec.md for work that somebody outside this conversation will approve, build or check, then build it here or cut it into tickets.
 argument-hint: "[slug or path of a brief]"
 disable-model-invocation: true
 ---
@@ -8,10 +8,9 @@ disable-model-invocation: true
 # To spec
 
 Turn what the conversation, or its brief, settled, and what the code shows,
-into a spec. The implementer, the checker and the PR reviewer all read it
-without having seen this conversation, so write for that **fresh reader**:
-the spec passes when someone holding only this file and the repository can
-build the change and check it.
+into a spec. It is for a **reader who was not here**: whoever approves it,
+builds a part of it or checks it. When nobody like that exists, the plan of
+`/flow-grill` does the same job for less: say so in one line and offer it.
 
 Facts you look up in the code. Decisions you ask: scope, product behaviour, a
 trade-off. What the conversation already settled you synthesize, without
@@ -19,32 +18,24 @@ asking again.
 
 ## Process
 
-### 1. Start light
+### 1. Start from what is here
 
-Everything already in the conversation is read again on every turn of the
-planning. So:
+Go on in this conversation: what it read and what the user said are already
+paid for. Do not write a brief or suggest `/clear`.
 
-- The argument names a brief (`docs/specs/<slug>/brief.md`): read it. It is
-  the conversation: what it lists as decided the user decided, and what it
-  lists as assumed they did not.
-- The conversation holds little beyond the request: go on.
-- The conversation holds an interview, an exploration or other work: write
-  the brief as [brief.md](brief.md) says, unless the interview already did,
-  tell the user its path, suggest `/clear` and then `/flow-spec <slug>`, and
-  stop. If the user prefers to go on here, go on; the brief then serves a
-  compaction.
-
-Done when the session holds the request and what was settled, and little
-else.
+- The conversation holds a plan the user corrected (`/flow-grill`): the spec
+  is that plan plus what a stranger needs. Skip to step 4.
+- The argument names a brief (`docs/specs/<slug>/brief.md`): read it. What it
+  lists as decided the user decided; what it lists as assumed they did not.
 
 ### 2. Explore
 
-Read the code the change crosses, and, where they exist, the project's
-`GLOSSARY.md`, `docs/flow.md`, the ADRs in `docs/adr/` whose titles touch the
-change, `docs/architecture.md` (with the section files the change reaches),
-`docs/assumptions.md` and `docs/roadmap.md`. Write in the project's vocabulary and conform to its
-ADRs. When the work is a row of the roadmap, take that row's slug for the
-spec.
+Read the code the change crosses that this conversation has not read, and,
+where they exist, the project's `GLOSSARY.md`, `docs/flow.md`, the ADRs in
+`docs/adr/` whose titles touch the change, `docs/architecture.md` (with the
+section files the change reaches), `docs/assumptions.md` and
+`docs/roadmap.md`. Write in the project's vocabulary and conform to its ADRs.
+When the work is a row of the roadmap, take that row's slug for the spec.
 
 Done when every module the Shape will name is one you have read, so each
 `(exists)` you write is true: that module already does what the criteria will
@@ -96,45 +87,37 @@ Done when every section is present and each sentence of the request, read
 again one at a time, lands on a criterion, an out-of-scope row or an open
 question.
 
-### 5. Fresh review
+### 5. Read it as a stranger
 
-Launch one `general-purpose` sub-agent with the review brief below, `<path>`
-filled in. Give it the brief alone: whatever it would miss without this
-conversation, the implementer will miss too. Wait for its report.
+Reread the file alone, once, and answer four questions. Fix what the code or
+the conversation settles; the rest becomes an open question.
 
-Done when the report is in.
+1. What would a reader have to guess? A document cited that is not in the
+   repository counts.
+2. Which criterion could no test decide?
+3. Which criteria contradict each other, or the code they rely on?
+4. Which hard-to-reverse choice is not in One-way doors?
 
-### 6. Resolve the findings
+Only when the work will be cut into tickets, or built by somebody else, launch
+one `general-purpose` sub-agent with the review brief below instead: it finds
+what you no longer see, and costs about a quarter of the planning.
 
-Sort each finding into one of three:
+### 6. Present and stop
 
-- the code or the conversation settles it: fix the spec;
-- it is the user's decision: add it to the open questions, with your
-  recommendation;
-- it would change neither what is built nor how it is checked: set it aside,
-  with one line saying why.
+Tell the user, in this order: the spec's path; the open questions; the
+assumptions marked `n` they would most likely want otherwise, one line each;
+what each new command or route refuses; the one-way doors; anything that
+changes stored data or a contract someone consumes; each knowledge item marked
+`(not found)`; each row this spec would add to `docs/flow.md`, when it exists:
+an item the user accepted that other work here would use too, or one they
+turned down for the whole project. Say what comes next: building it here,
+unless the work will not fit one session (past some 5,000 lines with its
+tests) or has parts to build at the same time; then `/flow-tickets`. Then stop: this is
+the user's one stop before the code.
 
-Done when every finding sits in one of the three.
+Apply the changes the user asks for, and show only what changed.
 
-### 7. Present and stop
-
-Tell the user, in this order: the spec's path; each finding and what you did
-with it; the open questions; the assumptions marked `n` they would most likely
-want otherwise, one line each; the one-way doors; anything that changes stored
-data or a contract someone consumes; each knowledge item marked
-`(not found)`; each row this spec would add to `docs/flow.md`, when it
-exists: an item the user accepted that other work here would use too, or one
-they turned down for the whole project. Say which command comes next:
-`/flow-implement`, unless the work will not fit one session (some 3,000 lines
-with its tests) or has parts to build at the same time; then `/flow-tickets`.
-The number of criteria does not decide it: fifty small ones may be one
-session's work. Then stop: this is the user's one stop before
-`/flow-implement`.
-
-Apply the changes the user asks for and present again. The review runs once
-per `/flow-spec` run.
-
-### 8. Record the approval
+### 7. Record the approval, and build
 
 Each answer to an open question goes into the spec in the turn it arrives, as
 a criterion, an assumption confirmed `y` or an out-of-scope row: a compaction
@@ -143,21 +126,31 @@ keeps the file, not the chat.
 When every open question is answered and the user approves, set
 `**Status:** approved YYYY-MM-DD — user: "<their words>"`, quoting the message
 that approved. The line holds only words the user wrote; until then the
-status stays `draft`. Then delete the brief, which the spec replaces, commit
-the spec folder and the rows accepted for `docs/flow.md`, and suggest
-`/clear` and then `/flow-implement <slug>`, or `/flow-tickets <slug>`: neither
-needs this conversation.
+status stays `draft`. Then delete the brief, if there was one, and commit the
+spec folder and the rows accepted for `docs/flow.md`.
+
+Then, on the same yes:
+
+- **It fits one session, and the user is the one building:** read
+  [../flow-implement/here.md](../flow-implement/here.md) and build in this
+  conversation, with the criteria as the plan. Each commit carries the
+  `Spec:` and `Criteria:` trailers, as
+  [../flow-implement/building.md](../flow-implement/building.md) shows under
+  "Commits". After the hard look, commit under the spec's `**Status:**` line
+  `**Checked:** by its author at <sha>, YYYY-MM-DD`.
+- **It does not fit, or somebody else builds it:** suggest `/clear`, and then
+  `/flow-tickets <slug>` or `/flow-implement <slug>`.
 
 ## Writing the spec
 
 - **Every section is present.** `None — <why>` is a complete answer, so a small
   spec stays small and an omission shows.
-- **Short enough to be read whole.** The user, the reviewer, each implementer
-  and the checker all read it: aim for twenty criteria and 2,000 words, and
-  past that say what makes this one longer. An edge case is an example under
-  its rule, not a criterion. What only a programmer would notice (an exit code
-  nobody fixed, the order of a list, the wording of a message) is the
-  implementer's, unless someone consumes it.
+- **At most 1,300 words and fifteen criteria.** Count them (`wc -w`) before
+  presenting; past that, cut, and only then say what makes this one longer. An
+  edge case is an example under its rule, not a criterion. A rule is written
+  once: a section that would repeat another points to it. What only a
+  programmer would notice (an exit code nobody fixed, the order of a list, the
+  wording of a message) is the implementer's, unless someone consumes it.
 - **Three sections bind, three are the plan.** Criteria, One-way doors and Out
   of scope bind: Implement stops when one is wrong, and Check verifies them.
   Shape, Interface and Test seams are the plan: Implement may depart from them,
@@ -273,7 +266,9 @@ data>. Or: none.
 
 ## Interface
 
-<What is consumed outside this change, with its errors.>
+<What is consumed outside this change: for each command, route or file, what it
+accepts, what comes back, and what it refuses, with the status or message: a
+field nobody named, one person acting for another, somebody without access.>
 Or: None — nothing consumed outside.
 
 ## Test seams

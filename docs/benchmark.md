@@ -94,6 +94,38 @@ the suite fail at random, and then a second round for its tests alone.
 
 Types and lint came out alike, with or without the plugin.
 
+## Against plan mode, and against other flows
+
+Added on 2026-12-24, on task 2, each session in a box of its own. "Opus →
+Sonnet": Opus plans and Sonnet builds.
+
+| Path | Right at first delivery | Rework | Cost (US$) | Claude (min) |
+|---|---|---|---|---|
+| Plan mode, Sonnet | 57 of 57 | none | 1.25 | 9 |
+| Plan mode, Opus → Sonnet | 57 | none | 2.98 | 14 |
+| Plan mode, Opus, two runs | 57 and 57 | none | 4.13, 6.02 (1) | 14, 20 |
+| No plugin, then one self-review, Opus | 47, and 56 after it | 1 round | 5.76 | 22 |
+| No plugin, Sonnet | 49 | 2 rounds | 1.37 | 12 |
+| Superpowers 7.1.0, as it comes, Opus (2) | 55 | 2 rounds | 4.64 | 16 |
+| Short path (0.8.1), Opus → Sonnet | 56 | 1 round | 4.95 | 29 |
+| Spec path (0.8.1), Opus → Sonnet | 56 | 1 round | 7.10 | 35 |
+
+1. The usage limit cut this run, and going on wrote the context to the cache
+   again.
+2. It put a design in its first message and built from it: no written plan and
+   no sub-agents.
+
+**On work one session holds, plan mode was right as often as the best path of
+this plugin, for a quarter to a third of the price.** A second look at quality,
+with 43 concrete items instead of four overall marks, put the paths close: 8.2
+of 10 for the tickets, 7.8 for the spec, 7.7 and 7.5 for plan mode with Opus and
+with Sonnet, 7.5 for no plugin. The gap is documentation (7.0 and 7.9 against
+3.1 to 4.5); of 30 faults planted in each program, the suite of the tickets run
+noticed the fewest, 20.
+
+This plugin was changed because of it (0.9.0: `decisions.md`, 2026-12-24).
+**The new version has not been measured.**
+
 ## What it says
 
 - **The interview buys most of the accuracy,** and is the cheap part: about

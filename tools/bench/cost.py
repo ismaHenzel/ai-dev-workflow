@@ -1,7 +1,7 @@
 """cost.py <run id | jsonl>...: list-price cost per session from the transcripts, sub-agents included."""
 import json, os, re, sys
 from pathlib import Path
-P = {"opus": (4, 20, .2, 5, 8), "sonnet": (3, 15, .3, 3.75, 6)}  # in, out, cache read, 5m write, 1h write, $/MTok
+P = {"opus": (4, 20, .2, 5, 8), "sonnet": (2, 10, .1, 2.5, 4)}  # in, out, cache read, 5m write, 1h write, $/MTok
 def one(f):
     seen = {}
     for l in open(f):

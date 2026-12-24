@@ -1486,6 +1486,53 @@ request, after the race itself had been fixed.
 isolation: two sessions that could not reproduce a complaint searched the
 neighbouring runs, and two wrote the same script name in `/tmp`.
 
+## 2026-12-24 — one conversation, from the interview to the code (topic 17, reopened)
+
+The user asked why the plugin cost so much more than the others, and then for a
+version that does not clear the context, with a shorter spec: "o que importa é
+chegar o mais perto de um gasto eficiente, e com uma qualidade boa".
+
+**The plugin had been tuned against the wrong opponent.** Until 0.8.1 it was
+measured only against no plugin. Against Claude Code's own plan mode, on the
+second program, it lost: plan mode got 57 of 57 at the first delivery in four
+runs of four, for US$ 1.25 to 6; the spec path got 57 for US$ 13.39 and the
+tickets 57 for US$ 18.68. Compared with one plan-mode run, the spec run spent
+US$ 2.18 more on planning, 3.71 on building and 3.37 on checking, in five
+contexts instead of one (eleven with tickets): each fresh session reads again
+what the one before already held.
+
+**`/flow-grill` ends in a plan, and a yes builds it there.** This reverses
+2026-12-22's and 2026-12-23's "write the brief, clear, start fresh": the reason
+given then, not re-reading a long conversation on every turn, cost less than
+learning the code twice. The brief stays for work the user wants to build
+later.
+
+**The plan says what each entry accepts and refuses.** The rules that plan
+mode's runs got right and the short path missed were in that part: a field the
+request did not name, one person acting for another, somebody who lost access.
+
+**The author looks once, hard, before the user does.** It replaces the checker
+sub-agent in work planned and built in one conversation. A single self-review
+took a run without the plugin from 47 to 56 of 57 for US$ 1.70; the checker
+cost a third to a half of the build. The checker is offered where a mistake is
+costly, and stays automatic with tickets. This narrows 2026-12-02's "the
+author never checks", which holds wherever there is a checker.
+
+**A spec is for a reader who was not there.** At most 1,300 words and fifteen
+criteria, down from 2,000 and twenty; read once by its author, and by a
+sub-agent only when it will be cut or handed over. Changing stored data is no
+longer a reason for one: the plan covers it.
+
+**A spec, and tickets, past some 5,000 new lines, not 3,000.** 3,000 is what
+one ticket holds, so cutting pays only from two up. Not measured: the largest
+work measured so far had 2,300 lines in one session, at 228 thousand tokens of
+context and no compaction.
+
+**The next benchmark is another one.** 47 of the 57 checks never failed for
+anybody, and the work fits one session, so it measured the interview and not
+the engineering. The new tasks, and why the old ones were set aside:
+`docs/trajetoria.md` in the `coding-agent-benchmark` repository.
+
 ## Open
 
 - 0.7.0 has run only on toy projects (2026-12-22, `claude -p` with Sonnet, in

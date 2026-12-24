@@ -93,17 +93,22 @@ separate repository, `dev-standards`, not public yet.
 
 Plan → Implement → Check, with Consolidate as the exit.
 
-**Which path to take.** Measured on two programs, with a simulated user, against
-the same model without the plugin ([docs/benchmark.md](docs/benchmark.md)):
+**Which path to take.**
 
-| The work | Path | Cost, against no plugin |
-|---|---|---|
-| Small, or fits one session | `/flow-grill`, then `/flow-implement <slug>` | about 2× |
-| Changes stored data or a contract others use, or somebody else approves it | `/flow-spec` (after `/flow-grill`, or straight), then `/flow-implement <slug>` | 2.5 to 3.5× |
-| No single session holds it | the same, with `/flow-tickets` before building | about 4×, measured on smaller work |
+| The work | Path |
+|---|---|
+| Fits one session, and you are the one who approves it | `/flow-grill`, and a yes to its plan |
+| Somebody outside the conversation approves, builds or checks it | `/flow-spec`, after `/flow-grill` or straight |
+| No single session holds it (past some 5,000 new lines with tests) | the same, then `/flow-tickets` and `/flow-implement <slug>` |
 
-What it buys: 27 of 27 and 56 or 57 of 57 hidden checks right at the first
-delivery, where no plugin got 22 and 47. A quick thing of your own may not be worth it.
+**Try Claude Code's own plan mode first.** On the larger of two measured
+programs, one session's work, plan mode got 57 of 57 hidden checks right at
+the first delivery in all four runs, for US$ 1.25 to 6. The paths of this
+plugin up to 0.8 got 56 or 57 for US$ 5 to 19; no plugin got 47 to 49 for
+US$ 1.40 to 5. What the plugin added there was documentation, not accuracy.
+0.9.0 is the answer to that: one conversation from the interview to the code,
+and no brief, no fresh session and no second agent unless something asks for
+them. It has not been measured yet ([docs/benchmark.md](docs/benchmark.md)).
 
 **0. `/flow-setup`** (once per machine and per project). Points
 `~/.claude/CLAUDE.md` at the knowledge vaults, grants read permission on them,
@@ -118,14 +123,15 @@ writing.
 glossary. Up to seven questions in the first round, then only those where a
 wrong guess would make you reject the result; add `deep` to be asked every
 open decision. Everything assumed instead of asked is shown for you to
-overrule and written to `docs/specs/<slug>/brief.md`. A small change can go
-straight from there to `/flow-implement <slug>`.
+overrule. It ends in a plan of a page: the rules, what each command or screen
+accepts and refuses, what happens to the data that exists. On your yes it is
+built there, in the same conversation, test-first and with one hard look by its
+author at the end. A brief, `docs/specs/<slug>/brief.md`, is written only when
+you want to build later.
 
 **2. `/flow-spec`**
 
-- After a long conversation, first writes what was settled to a short
-  `brief.md` and suggests `/clear`, so the planning does not re-read the whole
-  conversation on every turn.
+- Goes on in the conversation that settled the work, without asking again.
 - Reads the code the change will touch.
 - Stops once, with the decisions still open, what it is assuming instead of
   asking, where the tests will enter, and what to load (a ranked table, with
@@ -133,10 +139,11 @@ straight from there to `/flow-implement <slug>`.
 - Writes `docs/specs/<slug>/spec.md`: numbered criteria, decisions that are
   hard to reverse (one-way doors), what is out of scope, the plan (Shape) and
   the test seams.
-- A sub-agent with no context reviews the spec, and the main agent resolves
-  what it found.
+- Reads it once as a stranger would. A sub-agent with no context does that
+  instead when the work will be cut into tickets or built by somebody else.
 - Stops again and presents the spec. This is the user's approval point: once
-  approved, the spec gets `approved` with the user's words and is committed.
+  approved, the spec gets `approved` with the user's words, is committed, and
+  is built in the same conversation unless it needs tickets.
 
 **3. `/flow-tickets`** (large work only). Cuts the spec into tickets beside
 it. Each ticket is as much as one session builds, ends where a behaviour can be
@@ -146,7 +153,8 @@ The user approves before they are committed.
 
 **4. `/flow-implement`.** The mode depends on its argument:
 
-- nothing, or the slug of a brief: builds what the conversation settled;
+- nothing, in a conversation that holds an approved plan: builds it there;
+- the slug of a brief: builds what it says, in a fresh session;
 - a spec without tickets: builds all of it in this session;
 - a spec and a ticket: builds only that ticket;
 - a spec with tickets: orchestrated mode, one sub-agent per ticket on
@@ -163,7 +171,9 @@ In every mode:
   hard-to-reverse choice the spec did not hold, the same failure after two
   fixes, an outside blocker, or a ticket that overflows its context again.
 
-**5. Check** (automatic, once, when everything is built). Between tickets the
+**5. Check** (once, when everything is built). Work planned and built in one
+conversation is read whole by its author, who offers this check only where a
+mistake would be costly; in the other modes it is automatic. Between tickets the
 main session only runs the project's tests and tools; a ticket gets a check of
 its own only when it is marked for one, because later tickets build on it. At
 the end, a sub-agent that did not write the code runs `flow-check` over all of
@@ -214,9 +224,9 @@ them, and the per-ticket merges with them.
   `flow-check`, `flow-consolidate`.
 - Used on one real project: one spec delivered and consolidated, a second
   delivered with 0.7.0, its last check included.
-- Measured on two programs against no plugin, with a simulated user:
-  [docs/benchmark.md](docs/benchmark.md). Work too large for one session was
-  not measured.
+- Measured up to 0.8.1 on two programs, with a simulated user, against no plugin
+  and against plan mode: [docs/benchmark.md](docs/benchmark.md). 0.9.0, and work
+  too large for one session, were not measured.
 - Open: how a lesson from work that is never consolidated reaches the vault
   (topic 8); when a section of the architecture moves to a file of its own
   (topic 15). Evaluating the flow against other spec flows is topic 12 in

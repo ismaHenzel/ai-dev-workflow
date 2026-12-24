@@ -14,7 +14,8 @@ read. Read no other: what you load is re-read on every later turn.
 
 | Argument | Mode | Read |
 |---|---|---|
-| None, and no spec in the conversation; or a slug whose folder holds only a `brief.md` | **Conversation:** the change the conversation, or the brief, settled | [building.md](building.md) |
+| None, and this conversation holds a plan the user approved | **Here:** that plan, in this conversation; nothing below this table applies | [here.md](here.md) |
+| None, and no plan nor spec in the conversation; or a slug whose folder holds only a `brief.md` | **Conversation:** the change the conversation, or the brief, settled | [building.md](building.md) |
 | A spec whose folder holds no ticket | **Spec:** every criterion, in this session | [building.md](building.md) |
 | A spec and a ticket (`<slug> <NN>`, or the ticket's path) | **One ticket:** that ticket, in this session, then stop | [building.md](building.md) |
 | A spec whose folder holds tickets | **Orchestrated:** every ticket, each by an implementer sub-agent | [orchestrated.md](orchestrated.md) |
@@ -41,9 +42,10 @@ check.
   read a missing `**Check:**` as `at the end`.
 - Run the gate (below) once on that commit. What fails there already is
   known, and does not count against the work.
-- Spec or one ticket: if the conversation already holds other work, say in
-  one line that `/clear` gives this a fresh session, which costs less; then
-  go on.
+- One ticket: if the conversation holds other work, say in one line that
+  `/clear` gives this a fresh session, which costs less; then go on. When it
+  holds the planning of this same work, go on: that is what a fresh session
+  would have to read again.
 
 ## The gate
 

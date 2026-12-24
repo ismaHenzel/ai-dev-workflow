@@ -63,10 +63,13 @@ commit, and ask: still in progress, or abandoned? In progress, stop: a consolida
 cannot be built further. Abandoned, go on, writing no ADR and changing no
 architecture for what did not ship; the commit says why it was abandoned.
 
-Delivered work is also checked when the spec holds a `**Checked:** pass` line: a ticket's
-`done` says only that its tests passed. Without that line, say that no
-checker has read the work, suggest `/flow-implement <slug>`, which goes
-straight to the check, and stop unless the user says to go on without it.
+Delivered work is also checked when the spec holds a `**Checked:**` line: a ticket's
+`done` says only that its tests passed. `pass` is a checker's word; `by its
+author` is the last look of whoever built it in the conversation that planned
+it, and it is enough: say which of the two it was, and go on. Without the
+line, say that nobody has read the work whole, suggest `/flow-implement
+<slug>`, which goes straight to the check, and stop unless the user says to
+go on without it.
 
 The flow assumes the work reached this branch through merge commits. A
 squash merge, or a rebase that rewrote the messages, leaves the code here and
