@@ -108,7 +108,10 @@ plugin up to 0.8 got 56 or 57 for US$ 5 to 19; no plugin got 47 to 49 for
 US$ 1.40 to 5. What the plugin added there was documentation, not accuracy.
 0.9.0 is the answer to that: one conversation from the interview to the code,
 and no brief, no fresh session and no second agent unless something asks for
-them. It has not been measured yet ([docs/benchmark.md](docs/benchmark.md)).
+them. On two new programs, one run each, it cost US$ 1.88 and 5.55 against plan
+mode's 2.04 and 7.84, was right as often or a little more, and left much better
+documentation ([docs/benchmark.md](docs/benchmark.md)). One run a path does not
+settle a small difference.
 
 **0. `/flow-setup`** (once per machine and per project). Points
 `~/.claude/CLAUDE.md` at the knowledge vaults, grants read permission on them,
@@ -225,8 +228,9 @@ them, and the per-ticket merges with them.
 - Used on one real project: one spec delivered and consolidated, a second
   delivered with 0.7.0, its last check included.
 - Measured up to 0.8.1 on two programs, with a simulated user, against no plugin
-  and against plan mode: [docs/benchmark.md](docs/benchmark.md). 0.9.0, and work
-  too large for one session, were not measured.
+  and against plan mode, and 0.9.0 on two more, one run each:
+  [docs/benchmark.md](docs/benchmark.md). Work too large for one session was not
+  measured.
 - Open: how a lesson from work that is never consolidated reaches the vault
   (topic 8); when a section of the architecture moves to a file of its own
   (topic 15). Evaluating the flow against other spec flows is topic 12 in

@@ -124,7 +124,36 @@ with Sonnet, 7.5 for no plugin. The gap is documentation (7.0 and 7.9 against
 noticed the fewest, 20.
 
 This plugin was changed because of it (0.9.0: `decisions.md`, 2026-12-24).
-**The new version has not been measured.**
+
+## 0.9.0 against plan mode
+
+Measured on 2026-12-25 on two new tasks, because the old ones fit one session and
+the plugin had been tuned on them: a tower defence game from nothing (27
+checks), and three features on an encrypted diary that already exists (36
+checks, 4,500 to 5,800 new lines). Opus plans and Sonnet builds. **One run a
+path.** The tasks, the runs and the marking: the `coding-agent-benchmark`
+repository.
+
+| | Game: plan mode | Game: 0.9.0 | Diary: plan mode | Diary: 0.9.0 |
+|---|---|---|---|---|
+| Right at first delivery | 26 of 27 | 27 of 27 | 33 of 36 | 33 of 36 |
+| Rework | 1 round | none | 1 round | 2 rounds |
+| Cost (US$) | 2.04 | 1.88 | 7.84 | 5.55 |
+| Claude (min) | 11 | 9 | 49 | 61 |
+| Code, by the 43 items | 7.2 | 8.2 | 6.2 | 6.8 |
+| of which documentation | 2.1 | 7.0 | 5.2 | 8.3 |
+| Planted faults its tests noticed | 16 of 30 | 18 of 30 | 24 of 30 | 17 of 30 |
+
+- **It no longer costs more.** Both paths work in one conversation, and the
+  price follows from that.
+- **What it adds is documentation,** and in the game a rule caught because the
+  plan said what it assumed.
+- **The hard look is not a checker.** In both runs on the diary, one of them
+  built by Opus, it missed that the exported file could be read by every user of
+  the machine; in the other it let the linter fail, because code was written
+  after its last run.
+- 4,500 lines fit one conversation, at 363 thousand tokens and with no
+  compaction, so the 5,000 lines that suggest a spec are not contradicted.
 
 ## What it says
 

@@ -109,7 +109,10 @@ plugin até a 0.8 acertaram 56 ou 57 por US$ 5 a 19; sem plugin, foram 47 a 49
 por US$ 1,40 a 5. O que o plugin acrescentou ali foi documentação, e não acerto.
 A 0.9.0 é a resposta a isso: uma conversa só, da entrevista ao código, sem
 resumo escrito, sem sessão nova e sem segundo agente, a não ser que algo peça.
-Ela ainda não foi medida ([docs/benchmark.md](docs/benchmark.md)).
+Em dois programas novos, uma execução de cada, ela custou US$ 1,88 e 5,55, contra
+2,04 e 7,84 do plan mode, acertou o mesmo ou um pouco mais e deixou uma
+documentação bem melhor ([docs/benchmark.md](docs/benchmark.md)). Uma execução
+por caminho não decide uma diferença pequena.
 
 **0. `/flow-setup`** (uma vez por máquina e por projeto). Aponta os vaults de
 conhecimento no `~/.claude/CLAUDE.md`, dá permissão de leitura neles, confere
@@ -230,8 +233,9 @@ apaga os trailers, e os merges por ticket junto com eles.
 - Usado num projeto real: uma spec entregue e consolidada, e uma segunda
   entregue com a 0.7.0, com a checagem final.
 - Medido até a 0.8.1 em dois programas, com um usuário simulado, contra não usar
-  plugin e contra o plan mode: [docs/benchmark.md](docs/benchmark.md). A 0.9.0
-  e o trabalho que não cabe numa sessão não foram medidos.
+  plugin e contra o plan mode, e a 0.9.0 em mais dois, uma execução de cada:
+  [docs/benchmark.md](docs/benchmark.md). O trabalho que não cabe numa sessão não
+  foi medido.
 - Em aberto: como uma lição de trabalho que nunca é consolidado chega ao vault
   (tópico 8); quando uma seção da arquitetura ganha um arquivo próprio (tópico
   15). Avaliar o fluxo contra outros fluxos de spec é o tópico 12, no
