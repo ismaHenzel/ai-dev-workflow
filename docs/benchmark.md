@@ -1,6 +1,7 @@
 # What the flow costs and what it buys
 
-Measured on 2026-12-23 and 24 with Opus 5.6 (effort `high`), Claude Code 2.1.x and the
+Measured on 2026-12-23 and 24 with Opus 5.6 at effort `xhigh` (Sonnet 5.6, where
+it built, at `medium`), Claude Code 2.1.357 and the
 user's own style skills installed in every run, plugin or not. The scripts and
 how to repeat it: `tools/bench/README.md`. What was changed because of it:
 `decisions.md`, 2026-12-23.
@@ -130,7 +131,9 @@ This plugin was changed because of it (0.9.0: `decisions.md`, 2026-12-24).
 Measured on 2026-12-25 on two new tasks, because the old ones fit one session and
 the plugin had been tuned on them: a tower defence game from nothing (27
 checks), and three features on an encrypted diary that already exists (36
-checks, 4,500 to 5,800 new lines). Opus plans and Sonnet builds. **One run a
+checks, 4,500 to 5,800 new lines). Opus plans and Sonnet builds. Both at
+effort `medium`: dollars and minutes do not compare with the tables above, whose
+Opus ran at `xhigh`. **One run a
 path.** The tasks, the runs and the marking: the `coding-agent-benchmark`
 repository.
 
