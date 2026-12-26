@@ -155,6 +155,29 @@ repository.
 - 4,500 lines fit one conversation, at 363 thousand tokens and with no
   compaction, so the 5,000 lines that suggest a spec are not contradicted.
 
+## 0.9.1
+
+The last look corrected by what it missed above (`decisions.md`, 2026-12-25).
+Same tasks and models; the game was run twice.
+
+| | Game: 0.9.0 | Game: 0.9.1 | Diary: 0.9.0 | Diary: 0.9.1 |
+|---|---|---|---|---|
+| Right at first delivery | 27 of 27 | 27 and 27 of 27 | 33 of 36 | 36 of 36 |
+| Rework | none | none | 2 rounds | none |
+| Cost (US$) | 1.88 | 2.09, 2.03 | 5.55 | 4.93 |
+| Claude (min) | 9 | 11, 13 | 61 | 58 |
+| Code, by the 43 items | 8.2 | 7.7, 7.9 | 6.8 | 7.6 |
+| Planted faults its tests noticed | 18 of 30 | 24 and 24 of 30 | 17 of 30 | 30 of 30 |
+
+- **Its tests notice more,** on the task it was not corrected on too.
+- **The diary flatters it:** the three rules came from what went wrong there.
+  And breaking a line to see whether a test notices is what the planted faults
+  measure, so that row was bound to rise.
+- **The rest of the code did not improve in the game:** 7.7 and 7.9 against 8.2,
+  within what two runs can differ by.
+- The game with no plugin: 23 of 27, one round, US$ 1.14, 10 minutes, code 7.7.
+  It asked nothing, and its four faults were rules the user would have told.
+
 ## What it says
 
 - **The interview buys most of the accuracy,** and is the cheap part: about

@@ -111,8 +111,11 @@ A 0.9.0 é a resposta a isso: uma conversa só, da entrevista ao código, sem
 resumo escrito, sem sessão nova e sem segundo agente, a não ser que algo peça.
 Em dois programas novos, uma execução de cada, ela custou US$ 1,88 e 5,55, contra
 2,04 e 7,84 do plan mode, acertou o mesmo ou um pouco mais e deixou uma
-documentação bem melhor ([docs/benchmark.md](docs/benchmark.md)). Uma execução
-por caminho não decide uma diferença pequena.
+documentação bem melhor. A 0.9.1, cuja releitura final quebra linhas de propósito
+para ver se algum teste percebe, custou US$ 2,09 e 4,93 ali e passou em todas as
+verificações, 27 de 27 e 36 de 36; ela tinha sido corrigida pelas falhas que a
+0.9.0 deixou no segundo ([docs/benchmark.md](docs/benchmark.md)). Uma execução por
+caminho não decide uma diferença pequena.
 
 **0. `/flow-setup`** (uma vez por máquina e por projeto). Aponta os vaults de
 conhecimento no `~/.claude/CLAUDE.md`, dá permissão de leitura neles, confere
@@ -233,7 +236,7 @@ apaga os trailers, e os merges por ticket junto com eles.
 - Usado num projeto real: uma spec entregue e consolidada, e uma segunda
   entregue com a 0.7.0, com a checagem final.
 - Medido até a 0.8.1 em dois programas, com um usuário simulado, contra não usar
-  plugin e contra o plan mode, e a 0.9.0 em mais dois, uma execução de cada:
+  plugin e contra o plan mode, e a 0.9 em mais dois, com uma ou duas execuções de cada:
   [docs/benchmark.md](docs/benchmark.md). O trabalho que não cabe numa sessão não
   foi medido.
 - Em aberto: como uma lição de trabalho que nunca é consolidado chega ao vault

@@ -110,8 +110,11 @@ US$ 1.40 to 5. What the plugin added there was documentation, not accuracy.
 and no brief, no fresh session and no second agent unless something asks for
 them. On two new programs, one run each, it cost US$ 1.88 and 5.55 against plan
 mode's 2.04 and 7.84, was right as often or a little more, and left much better
-documentation ([docs/benchmark.md](docs/benchmark.md)). One run a path does not
-settle a small difference.
+documentation. 0.9.1, whose last look breaks lines on purpose to see if a test
+notices, cost US$ 2.09 and 4.93 there and was right in every check, 27 of 27 and
+36 of 36; it had been corrected by the faults 0.9.0 left on the second one
+([docs/benchmark.md](docs/benchmark.md)). One run a path does not settle a
+small difference.
 
 **0. `/flow-setup`** (once per machine and per project). Points
 `~/.claude/CLAUDE.md` at the knowledge vaults, grants read permission on them,
@@ -228,7 +231,7 @@ them, and the per-ticket merges with them.
 - Used on one real project: one spec delivered and consolidated, a second
   delivered with 0.7.0, its last check included.
 - Measured up to 0.8.1 on two programs, with a simulated user, against no plugin
-  and against plan mode, and 0.9.0 on two more, one run each:
+  and against plan mode, and 0.9 on two more, one or two runs each:
   [docs/benchmark.md](docs/benchmark.md). Work too large for one session was not
   measured.
 - Open: how a lesson from work that is never consolidated reaches the vault
