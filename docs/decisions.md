@@ -1533,6 +1533,31 @@ anybody, and the work fits one session, so it measured the interview and not
 the engineering. The new tasks, and why the old ones were set aside:
 `docs/trajetoria.md` in the `coding-agent-benchmark` repository.
 
+## 2026-12-25 — the hard look, corrected by what it missed (topic 17)
+
+0.9.0 costs what plan mode costs, but its last look by the author let three
+things through on the diary task (`benchmark.md`, "0.9.0 against plan mode").
+0.9.1 changes `flow-implement/here.md` and nothing else:
+
+- **Who can open what the work writes.** Both runs left the exported file
+  readable by every user of the machine, though the diary it came from is
+  encrypted. The look now asks it of every file written.
+- **Three lines broken on purpose in each new module.** Of 30 planted faults
+  its suite noticed 17, against 24 for plan mode's, and 11 of the 13 missed were
+  in the module that draws the document: the tests saw that it ran, not
+  what came out. Asking "which test fails if this line is broken?" by reading
+  did not find that; breaking the line does.
+- **The gate after the last edit.** The linter failed because code was written
+  after the gate had run.
+
+**This is tuning on a task that also measures it.** The three rules are general
+and name nothing of the diary, but a better result there is expected and proves
+little; the game is the fairer test of the three, and a new task the only
+clean one.
+
+Rejected: a checker sub-agent by default. It would likely find the same, for a
+third to a half of the build.
+
 ## Open
 
 - 0.7.0 has run only on toy projects (2026-12-22, `claude -p` with Sonnet, in

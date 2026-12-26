@@ -40,19 +40,30 @@ is kept".
 
 ## One hard look, before the user's
 
-When everything is built, read `git diff <base>` whole, as somebody who wants
-to refuse it:
+When everything is built and committed, read `git diff <base>` whole, as
+somebody who wants to refuse it:
 
 1. The plan, line by line: which test fails if this line is broken? Write the
    ones missing.
 2. Use it for real, on a copy of the data: each README example, then what
    nobody tried: the same thing twice, two at once, stopped half-way, hostile
-   input, data from before, somebody without access.
-3. The code: a rule written twice, two names for one thing, a function that
+   input, data from before, somebody without access. For each file it writes
+   (an export, a copy, a temporary, a log), look at who else can open it: no
+   more people than can open the data it came from.
+3. The tests: in each new module, break three lines on purpose, one at a time
+   (a comparison turned round, a number changed, a call left out), and run its
+   test file. A break no test notices is a missing test. Start where the tests
+   only see that something ran: a generated document, a drawing, a message.
+   Put each line back before the next.
+4. The code: a rule written twice, two names for one thing, a function that
    decides and also reads or writes, something nobody uses.
 
-Fix what you find, with a test for each fault, and run the gate. Once: do not
-look again over your own fixes.
+Fix what you find, with a test for each fault. Once: do not look again over
+your own fixes.
+
+**The gate comes after the last edit,** whatever that edit was: a fix, a
+document, a comment, a correction the user asked for later. Run it whole, from
+a clean working copy, and edit nothing between it and the report.
 
 ## Report
 
