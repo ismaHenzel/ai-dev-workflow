@@ -181,6 +181,33 @@ Same tasks and models; the game was run twice.
 - The game with no plugin: 23 of 27, one round, US$ 1.14, 10 minutes, code 7.7.
   It asked nothing, and its four faults were rules the user would have told.
 
+## Every path on the diary
+
+Measured on 2026-12-25 to 27: Opus plans, Sonnet builds, both at effort
+`medium`, one run a path, up to the first delivery. Code, tests and planted
+faults are read at the last delivery for plan mode and this plugin.
+
+| | Plan mode | 0.9.1 | 0.9.1, spec | 0.9.1, spec and tickets | Superpowers, whole flow | mattpocock, tickets |
+|---|---|---|---|---|---|---|
+| Right, of 36 | 33 | 36 | 35 | 35 | 34 | 34 |
+| Cost (US$) | 6.51 | 4.93 | 7.75 | 18.12 | 44.24 | 42.02 |
+| Claude (min) | 32 | 58 | 71 | 261 | 399 | 372 |
+| Questions | 2 | 6 | 7 | 13 | 7 | 43 |
+| Code, by the 43 items | 6.2 | 7.6 | 6.8 | 6.3 | 6.3 | 6.5 |
+| Planted faults noticed, of 30 | 24 | 30 | 18 | 21 | 30 | 30 |
+
+- **On work one conversation holds, a spec, tickets and sub-agents only added
+  cost,** in this plugin and in the others. 32 and 31 sub-agents each learned
+  the code again.
+- **The spec and the tickets did not get 0.9.1's last look.** They build from
+  `building.md` and are read by a checker; only `here.md` breaks lines, asks who
+  can open a written file and puts the gate last. The planted faults fell to 18
+  and 21, and with tickets the exported file was readable by everybody again.
+- 0.9.1 was corrected by what went wrong on this task, which flatters it here.
+- The last two shared the machine and were paused at the usage limit, which
+  raises their figures a little.
+- Not measured: work no single conversation holds.
+
 ## What it says
 
 - **The interview buys most of the accuracy,** and is the cheap part: about

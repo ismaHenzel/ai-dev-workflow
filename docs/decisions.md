@@ -1558,6 +1558,12 @@ clean one.
 Rejected: a checker sub-agent by default. It would likely find the same, for a
 third to a half of the build.
 
+**Measured on 2026-12-27, and still open:** the same diary through a spec, and
+through a spec and tickets, cost 1.6 and 3.7 times as much and noticed 18 and 21
+planted faults of 30, against 30. Both build from `building.md`, which has none of
+the three rules above. To settle: whether they go there, to the checker, or to
+one file all paths read.
+
 ## Open
 
 - 0.7.0 has run only on toy projects (2026-12-22, `claude -p` with Sonnet, in
